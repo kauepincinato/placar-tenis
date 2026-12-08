@@ -687,8 +687,7 @@ function vMais() {
   <div class="card"><h3>💾 Backup</h3>
     <p class="small">Último backup manual: <b>${fmt(g.lastBackupAt)}</b><br>Último backup automático: <b>${fmt(g.lastAutoBackupAt)}</b></p>
     <button class="btn block" data-a="backup">Baixar backup</button><div class="sp"></div>
-    <button class="btn sec block" data-a="restore">Restaurar backup</button>
-    <p class="small muted">Restaurar só adiciona/atualiza registros, nunca apaga.</p></div>
+    ${canAdmin() ? '<button class="btn sec block" data-a="restore">Restaurar backup</button><p class="small muted">Restaurar só adiciona/atualiza registros, nunca apaga.</p>' : ''}</div>
   <div class="card"><h3>📜 Histórico</h3><p class="small muted" style="margin-top:0">Quem criou, mudou ou apagou o quê.</p><button class="btn sec block" data-a="openLog">Ver histórico</button></div>
   <div class="card"><h3>❓ Ajuda</h3>${!isStandalone() ? '<button class="btn sec block" data-a="install">📲 Instalar o app</button><div class="sp"></div>' : ''}<button class="btn sec block" data-a="tourReset">Mostrar os convites de tutorial de novo</button><p class="small muted">Em qualquer tela, o botão <b>?</b> no topo mostra o tutorial dela.</p></div>
   <div class="card"><button class="btn sec block" data-a="switchGroup">Trocar / entrar em outro grupo</button><div class="sp"></div>
@@ -1755,7 +1754,7 @@ const A = {
     save(updateDoc(gref(), { settings: { win: w, loss: l } })); logEv(`mudou a pontuação para vitória ${w} / derrota ${l}`); closeModal(); toast('Pontuação atualizada');
   },
   backup: () => doBackup(),
-  restore: () => { $('#restoreFile').value = ''; $('#restoreFile').click(); },
+  restore: () => { if (!canAdmin()) return toast('Só o ADM pode restaurar'); $('#restoreFile').value = ''; $('#restoreFile').click(); },
 };
 
 document.addEventListener('click', e => {
