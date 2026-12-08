@@ -234,6 +234,9 @@ const CATS = [
   { id: 'turista', e: '📸', n: 'Turista (mais conversou que jogou)', s: 0 },
   { id: 'reclamao', e: '📢', n: 'Reclamão (mais reclamou)', s: 0 },
 ];
+const LEVELS = [['iniciante', '🌱', 'Iniciante'], ['intermediario', '🎾', 'Intermediário'], ['avancado', '🔥', 'Avançado'], ['profissional', '🏆', 'Profissional']];
+const TEMPOS = [['lt1', 'Menos de 1 ano'], ['1-3', '1 a 3 anos'], ['3-5', '3 a 5 anos'], ['5-10', '5 a 10 anos'], ['10+', 'Mais de 10 anos']];
+const PRO_ASK = ['Profissional mesmo? Tipo ATP? Quantos Grand Slams você tem? 🤨', 'Profissional? Então cadê o patrocínio da Nike nessa camiseta? 👀', 'Opa, um profissional! O Guga sabe disso? 🤔', 'Profissional de verdade ou profissional de churrasco pós-jogo? 🍖'];
 const EMOJIS = ['🎾','🔥','🦁','🐯','🦊','🐻','🐼','🦅','🦈','🐢','🚀','⚡','👑','🤖','👽','🥑','🍕','🍺','😎','🤠','🥷','🧙','🐐','🦖'];
 const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const WD = ['dom','seg','ter','qua','qui','sex','sáb'];
@@ -299,7 +302,7 @@ function stopListening() { unsubs.forEach(u => u()); unsubs = []; }
 
 function openGroup(gid) {
   stopListening();
-  Object.assign(S, { gid, group: null, loaded: false, tab: 'home', jm: null, painelId: null });
+  Object.assign(S, { gid, group: null, loaded: false, tab: 'home', jm: null, painelId: null, playersLoaded: false, welcomed: false });
   COLS.forEach(c => S[c] = {});
   LS.set('tenis.current', gid);
   unsubs.push(onSnapshot(gref(), snap => {
@@ -309,7 +312,9 @@ function openGroup(gid) {
     render();
   }, e => { console.error(e); toast('Sem conexão com o banco'); }));
   COLS.forEach(c => unsubs.push(onSnapshot(collection(db, 'groups', gid, c), snap => {
-    const m = {}; snap.forEach(d => m[d.id] = { id: d.id, ...d.data() }); S[c] = m; render();
+    const m = {}; snap.forEach(d => m[d.id] = { id: d.id, ...d.data() }); S[c] = m;
+    if (c === 'players') S.playersLoaded = true;
+    render();
   }, e => console.error(e))));
   render();
 }
@@ -384,6 +389,7 @@ function afterRender() {
   requestAnimationFrame(() => {
     if (T && T.name !== S.tab) tourEnd(false);
     if ($('#ask').dataset.t !== S.tab) hideAsk();
+    if (maybeWelcome()) return;
     if (T) drawTour(false); else setTimeout(maybeTour, 250);
   });
 }
@@ -424,7 +430,7 @@ function playerRankLine(id) {
   const rows = standings(d => d.startsWith(today().slice(0, 7))), i = rows.findIndex(r => r.id === id);
   return i >= 0 ? `${i + 1}º no mês` : 'sem jogos no mês';
 }
-const meBannerText = () => !activePlayers().length ? 'Comece cadastrando os jogadores em Mais' : (me() && P(me()) ? '' : 'Toque em Meu painel e diga quem é você');
+const meBannerText = () => !activePlayers().length ? 'Toque em Meu painel e faça o seu cadastro' : (me() && P(me()) ? '' : 'Toque em Meu painel e diga quem é você');
 
 function renderNoConfig() {
   document.body.classList.add('home');
@@ -450,7 +456,7 @@ function renderSetup() {
 }
 
 function meBanner() {
-  if (!activePlayers().length) return `<div class="banner"><span>Comece cadastrando os jogadores.</span><button class="btn sm sec" data-a="tab" data-t="mais">Cadastrar</button></div>`;
+  if (!activePlayers().length) return `<div class="banner"><span>Ninguém cadastrado ainda. Comece por você!</span><button class="btn sm sec" data-a="welcomeNew">Me cadastrar</button></div>`;
   const m = me(); if (m && P(m)) return '';
   return `<div class="banner"><span>Quem é você neste celular? (para votar)</span><button class="btn sm sec" data-a="pickMe">Escolher</button></div>`;
 }
@@ -607,7 +613,7 @@ function vPainel() {
   let h = `<div class="chips pchips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-bottom:8px">${order.map(p => `<button class="chip ${p.id === id ? 'on' : ''}" style="flex:none" data-a="painel" data-id="${p.id}">${p.emoji || '🎾'} ${esc(p.name)}${p.id === m ? ' (você)' : ''}</button>`).join('')}</div>`;
   h += periodNav();
   const r = playerStats(id);
-  h += `<div class="card pstats"><div class="row" style="gap:12px"><div style="font-size:40px">${P(id).emoji || '🎾'}</div><div style="flex:1"><h2 style="margin:0">${esc(P(id).name)}${fire(id, streaks())}</h2><div class="small muted">${r.dias} dia(s) de jogo · ${r.j} partida(s) · 🚀 ${r.iso} isolada(s)</div></div></div>
+  h += `<div class="card pstats"><div class="row" style="gap:12px"><div style="font-size:40px">${P(id).emoji || '🎾'}</div><div style="flex:1"><h2 style="margin:0">${esc(P(id).name)}${fire(id, streaks())}</h2><div class="small muted">${r.dias} dia(s) de jogo · ${r.j} partida(s) · 🚀 ${r.iso} isolada(s)</div>${P(id).level || P(id).tempo ? `<div class="small muted">${[levelName(P(id).level), P(id).tempo ? `joga há ${tempoName(P(id).tempo).toLowerCase()}` : ''].filter(Boolean).join(' · ')}</div>` : ''}</div></div>
     <div class="row" style="margin-top:12px;text-align:center">${[['Vitórias', r.v], ['Derrotas', r.d], ['Aproveit.', r.j ? Math.round(r.v / r.j * 100) + '%' : '—'], ['Pontos', r.pts]].map(([l, v]) => `<div style="flex:1"><div class="big" style="font-size:30px">${v}</div><div class="small muted">${l}</div></div>`).join('')}</div></div>`;
   if (r.j) {
     h += `<div class="card"><h3>Adversários</h3>${line('😎 Quem você mais venceu', who(topBy(r.opp, 'w')))}${line('😤 Quem mais te venceu', who(topBy(r.opp, 'l')))}</div>`;
@@ -1098,20 +1104,53 @@ function resultsModal(date) {
 
 function pickMeModal(after) {
   const ps = activePlayers();
-  if (!ps.length) { go('mais'); return toast('Cadastre os jogadores primeiro'); }
+  if (!ps.length) return welcomeModal();
   M = { kind: 'me', after };
   openModal(`${head('Quem é você?')}<p class="small muted">Fica salvo só neste celular.</p>
-    <div class="chips">${ps.map(p => `<button class="chip ${me() === p.id ? 'on' : ''}" data-a="setMe" data-id="${p.id}">${pn(p.id)}</button>`).join('')}</div>`);
+    <div class="chips">${ps.map(p => `<button class="chip ${me() === p.id ? 'on' : ''}" data-a="setMe" data-id="${p.id}">${pn(p.id)}</button>`).join('')}</div>
+    <div class="sp2"></div><button class="btn sec block" data-a="welcomeNew">➕ Não estou na lista, quero me cadastrar</button>`);
 }
 
-function playerModal(id) {
+// Boas-vindas: abre sozinho quando este celular ainda não sabe quem é a pessoa
+function maybeWelcome() {
+  if (S.welcomed || !S.gid || !S.loaded || !S.playersLoaded || M || T) return false;
+  const m = me(); if (m && P(m)) return false;
+  S.welcomed = true; hideAsk(); welcomeModal(); return true;
+}
+function welcomeModal() {
+  const ps = activePlayers();
+  M = { kind: 'welcome' };
+  openModal(`${head(`Bem-vindo(a) ao ${esc(S.group?.name || 'grupo')}! 👋`)}
+    ${ps.length ? `<p class="small muted">Quem é você? Toque no seu nome (fica salvo só neste celular).</p>
+    <div class="chips">${ps.map(p => `<button class="chip" data-a="setMe" data-id="${p.id}">${pn(p.id)}</button>`).join('')}</div><div class="sp2"></div>`
+    : '<p class="small muted">Ainda não tem ninguém cadastrado. Comece por você!</p>'}
+    <button class="btn block" data-a="welcomeNew">${ps.length ? '➕ Não estou na lista, quero me cadastrar' : '➕ Me cadastrar'}</button>
+    <div class="sp"></div><button class="btn ghost block" data-a="close">Agora não</button>`);
+}
+
+const levelName = v => { const l = LEVELS.find(x => x[0] === v); return l ? `${l[1]} ${l[2]}` : ''; };
+const tempoName = v => TEMPOS.find(x => x[0] === v)?.[1] || '';
+function proBox() {
+  if (M?.level !== 'profissional' || M.proOk) return '';
+  return `<div class="card" style="margin:10px 0 0;background:#fff7e0;border:1.5px solid #f0c040">
+    <div style="font-weight:600">${PRO_ASK[M.proQ]}</div>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm sec" style="flex:1" data-a="proNo">Tá, exagerei 😅</button><button class="btn sm" style="flex:1" data-a="proYes">Sou pro, sim 😎</button></div></div>`;
+}
+const lvlChips = () => LEVELS.map(([k, e, n]) => `<button class="chip ${M.level === k ? 'on' : ''}" data-a="lvl" data-v="${k}">${e} ${n}</button>`).join('');
+function refreshLevel() { const c = $('#lvlchips'), b = $('#probox'); if (c) c.innerHTML = lvlChips(); if (b) b.innerHTML = proBox(); }
+
+function playerModal(id, self) {
   const p = id ? S.players[id] : null;
-  M = { kind: 'player', id, emoji: p?.emoji || EMOJIS[Math.floor(Math.random() * EMOJIS.length)] };
+  M = { kind: 'player', id, self: !!self, emoji: p?.emoji || EMOJIS[Math.floor(Math.random() * EMOJIS.length)], level: p?.level || '', tempo: p?.tempo || '', proOk: p?.level === 'profissional', proQ: Math.floor(Math.random() * PRO_ASK.length) };
   const used = id && (Object.values(S.matches).some(m => [...(m.teamA || []), ...(m.teamB || [])].includes(id)) || Object.values(S.isoladas).some(x => x.playerId === id));
-  openModal(`${head(p ? 'Editar jogador' : 'Novo jogador')}
-    <label>Nome</label><input id="pname" value="${esc(p?.name || '')}" maxlength="24" autocomplete="off">
+  const mine = self || (id && id === me());
+  openModal(`${head(self ? 'Seu cadastro' : p ? 'Editar jogador' : 'Novo jogador')}
+    <label>${mine ? 'Seu nome' : 'Nome'}</label><input id="pname" value="${esc(p?.name || '')}" maxlength="24" autocomplete="off">
     <label>Emoji</label><div class="chips">${EMOJIS.map(e => `<button class="chip ${M.emoji === e ? 'on' : ''}" data-a="emo" data-e="${e}" style="font-size:20px;padding:4px 9px">${e}</button>`).join('')}</div>
-    <div class="sp2"></div><button class="btn block" data-a="savePlayer">Salvar</button>
+    <label>${mine ? 'Há quanto tempo você joga tênis?' : 'Joga tênis há quanto tempo?'}${self ? '' : ' (opcional)'}</label><div class="chips" id="tempochips">${TEMPOS.map(([k, n]) => `<button class="chip ${M.tempo === k ? 'on' : ''}" data-a="tempo" data-v="${k}">${n}</button>`).join('')}</div>
+    <label>${mine ? 'Qual o seu nível?' : 'Nível'}${self ? '' : ' (opcional)'}</label><div class="chips" id="lvlchips">${lvlChips()}</div>
+    <div id="probox">${proBox()}</div>
+    <div class="sp2"></div><button class="btn block" data-a="savePlayer">${self ? 'Pronto, sou eu!' : 'Salvar'}</button>
     ${p ? `<div class="sp"></div><button class="btn sec block" data-a="archivePlayer">${p.archived ? 'Reativar' : 'Marcar como inativo'}</button>` : ''}
     ${p && !used ? '<div class="sp"></div><button class="btn danger block" data-a="delPlayer">Excluir</button>' : ''}`);
   if (!p) setTimeout(() => $('#pname')?.focus(), 60);
@@ -1576,14 +1615,24 @@ const A = {
   emo: (d, el) => { M.emoji = d.e; $$('#modal [data-a="emo"]').forEach(b => b.classList.toggle('on', b === el)); },
   savePlayer() {
     const name = $('#pname').value.trim(); if (!name) return toast('Digite o nome');
-    if (Object.values(S.players).some(p => p.id !== M.id && norm(p.name) === norm(name))) return toast('Já existe alguém com esse nome');
-    const id = M.id || uid(), ex = S.players[id];
-    save(setDoc(cref('players', id), { name, emoji: M.emoji, archived: ex?.archived || false, createdAt: ex?.createdAt || Date.now() }));
-    const first = !M.id && !me();
-    logEv(ex ? (ex.name !== name ? `renomeou ${ex.name} para ${name}` : `editou o jogador ${name}`) : `cadastrou o jogador ${name}`);
-    closeModal(); toast('Jogador salvo');
-    if (first && confirm(`Esse(a) é você, ${name}?`)) { LS.set('tenis.me.' + S.gid, id); render(); }
+    if (Object.values(S.players).some(p => p.id !== M.id && norm(p.name) === norm(name))) return toast(M.self ? 'Esse nome já está na lista. Se for você, toque nele na tela anterior.' : 'Já existe alguém com esse nome');
+    if (M.self && !M.tempo) return toast('Diga há quanto tempo você joga');
+    if (M.self && !M.level) return toast('Escolha o seu nível');
+    if (M.level === 'profissional' && !M.proOk) return toast('Confirma aí se é pro mesmo 👀');
+    const id = M.id || uid(), ex = S.players[id], self = M.self;
+    save(setDoc(cref('players', id), { name, emoji: M.emoji, level: M.level || '', tempo: M.tempo || '', archived: ex?.archived || false, createdAt: ex?.createdAt || Date.now() }));
+    const first = !M.id && !me() && !self;
+    if (self) LS.set('tenis.me.' + S.gid, id);
+    logEv(ex ? (ex.name !== name ? `renomeou ${ex.name} para ${name}` : `editou o jogador ${name}`) : self ? `${name} se cadastrou` : `cadastrou o jogador ${name}`);
+    closeModal(); toast(self ? `Bem-vindo(a), ${name}! 🎾` : 'Jogador salvo');
+    if (self) render();
+    else if (first && confirm(`Esse(a) é você, ${name}?`)) { LS.set('tenis.me.' + S.gid, id); render(); }
   },
+  welcomeNew: () => playerModal(null, true),
+  tempo: (d, el) => { M.tempo = M.tempo === d.v ? '' : d.v; $$('#tempochips .chip').forEach(b => b.classList.toggle('on', b.dataset.v === M.tempo)); },
+  lvl: d => { M.level = M.level === d.v ? '' : d.v; M.proOk = false; M.proQ = Math.floor(Math.random() * PRO_ASK.length); refreshLevel(); },
+  proYes: () => { M.proOk = true; refreshLevel(); toast('Anotado. A galera vai cobrar isso em quadra 😏'); },
+  proNo: () => { M.level = 'avancado'; M.proOk = false; refreshLevel(); toast('Humildade é tudo. Ficou Avançado 😉'); },
   archivePlayer() { const p = S.players[M.id]; save(updateDoc(cref('players', M.id), { archived: !p.archived })); logEv(`${p.archived ? 'reativou' : 'marcou como inativo'} ${p.name}`); closeModal(); },
   delPlayer() { const p = S.players[M.id]; closeModal(); removeWithUndo([['players', p.id]], `jogador ${p.name}`); },
   pickMe: () => pickMeModal(null),
