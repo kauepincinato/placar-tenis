@@ -205,7 +205,7 @@ textarea{font:inherit;font-size:14px;width:100%;min-height:180px;padding:10px 12
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, writeBatch, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ================== COLE AQUI A CONFIGURAÇÃO DO SEU FIREBASE ==================
 const firebaseConfig = {
@@ -219,6 +219,9 @@ const firebaseConfig = {
 // ==============================================================================
 
 const COLS = ['players', 'matches', 'days', 'votes', 'isoladas', 'compras', 'gastos', 'log'];
+// 'log' cresce sem parar e não entra nas contas: não fica escutando (economiza leituras do Firestore).
+// Ele é lido só ao abrir o Histórico (últimos 100), no backup manual e ao mudar o grupo de endereço.
+const LIVE = COLS.filter(c => c !== 'log');
 const CATS = [
   { id: 'craque', e: '🏆', n: 'Craque do dia', s: 1 },
   { id: 'saque', e: '🎯', n: 'Melhor saque', s: 1 },
@@ -318,7 +321,7 @@ function openGroup(gid) {
     rememberGroup(gid, S.group.name);
     render();
   }, e => { console.error(e); toast('Sem conexão com o banco'); }));
-  COLS.forEach(c => unsubs.push(onSnapshot(collection(db, 'groups', gid, c), snap => {
+  LIVE.forEach(c => unsubs.push(onSnapshot(collection(db, 'groups', gid, c), snap => {
     const m = {}; snap.forEach(d => m[d.id] = { id: d.id, ...d.data() }); S[c] = m;
     if (c === 'players') S.playersLoaded = true;
     render();
@@ -621,7 +624,7 @@ function vPainel() {
   let h = `<div class="chips pchips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-bottom:8px">${order.map(p => `<button class="chip ${p.id === id ? 'on' : ''}" style="flex:none" data-a="painel" data-id="${p.id}">${p.emoji || '🎾'} ${esc(p.name)}${p.id === m ? ' (você)' : ''}</button>`).join('')}</div>`;
   h += periodNav();
   const r = playerStats(id);
-  h += `<div class="card pstats"><div class="row" style="gap:12px"><div style="font-size:40px">${P(id).emoji || '🎾'}</div><div style="flex:1"><h2 style="margin:0">${esc(P(id).name)}${fire(id, streaks())}</h2><div class="small muted">${r.dias} dia(s) de jogo · ${r.j} partida(s) · 🚀 ${r.iso} isolada(s)</div>${P(id).level || P(id).tempo ? `<div class="small muted">${[levelName(P(id).level), P(id).tempo ? `joga há ${tempoName(P(id).tempo).toLowerCase()}` : ''].filter(Boolean).join(' · ')}</div>` : ''}</div></div>
+  h += `<div class="card pstats"><div class="row" style="gap:12px"><div style="font-size:40px">${P(id).emoji || '🎾'}</div><div style="flex:1"><h2 style="margin:0">${esc(P(id).name)}${fire(id, streaks())}</h2><div class="small muted">${r.dias} dia(s) de jogo · ${r.j} partida(s) · 🚀 ${r.iso} isolada(s)</div>${P(id).level || P(id).tempo ? `<div class="small muted">${[levelName(P(id).level), P(id).tempo ? `joga há ${tempoName(P(id).tempo).toLowerCase()}` : ''].filter(Boolean).join(' · ')}</div>` : ''}</div>${id === m ? `<button class="btn ghost sm" style="flex:none;align-self:flex-start" data-a="editPlayer" data-id="${id}" aria-label="Editar meu perfil">✏️ Editar</button>` : ''}</div>
     <div class="row" style="margin-top:12px;text-align:center">${[['Vitórias', r.v], ['Derrotas', r.d], ['Aproveit.', r.j ? Math.round(r.v / r.j * 100) + '%' : '—'], ['Pontos', r.pts]].map(([l, v]) => `<div style="flex:1"><div class="big" style="font-size:30px">${v}</div><div class="small muted">${l}</div></div>`).join('')}</div></div>`;
   if (r.j) {
     h += `<div class="card"><h3>Adversários</h3>${line('😎 Quem você mais venceu', who(topBy(r.opp, 'w')))}${line('😤 Quem mais te venceu', who(topBy(r.opp, 'l')))}</div>`;
@@ -924,6 +927,7 @@ const stripId = o => { if (!o) return null; const { id, ...r } = o; return r; };
 async function moveGroup(ngid, name) {
   const old = S.gid, oldName = S.group.name, myId = me(), adm = LS.get('tenis.adm.' + old, null);
   if ((await getDoc(doc(db, 'groups', ngid))).exists()) return toast('Já existe um grupo com esse nome e senha');
+  await loadAllLog();
   const ops = []; COLS.forEach(c => Object.values(S[c]).forEach(x => ops.push([c, x.id, stripId(x)])));
   await setDoc(doc(db, 'groups', ngid), { ...S.group, name, movedFrom: old });
   for (let i = 0; i < ops.length; i += 400) {
@@ -968,9 +972,19 @@ function removeWithUndo(items, label) {
     logEv(`desfez a exclusão: ${label}`);
   });
 }
-function logModal() {
+async function loadAllLog() {
+  const s = await getDocs(collection(db, 'groups', S.gid, 'log'));
+  const m = {}; s.forEach(d => m[d.id] = { id: d.id, ...d.data() }); S.log = m; return m;
+}
+async function logModal() {
   M = { kind: 'log' };
-  const rows = Object.values(S.log).sort((a, b) => b.at - a.at).slice(0, 200);
+  openModal(`${head('📜 Histórico')}<div class="empty">Carregando…</div>`);
+  const gid = S.gid; let rows;
+  try {
+    const s = await getDocs(query(collection(db, 'groups', gid, 'log'), orderBy('at', 'desc'), limit(100)));
+    rows = []; s.forEach(d => rows.push({ id: d.id, ...d.data() }));
+  } catch (e) { console.error(e); if (M?.kind === 'log') openModal(`${head('📜 Histórico')}<div class="empty">Sem conexão. Tente de novo.</div>`); return; }
+  if (M?.kind !== 'log' || S.gid !== gid) return; // fechou ou trocou de grupo enquanto carregava
   let last = '', html = '';
   rows.forEach(r => {
     const d = new Date(r.at), day = `${WD[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
@@ -978,7 +992,7 @@ function logModal() {
     html += `<div class="logrow"><span class="tm">${pad(d.getHours())}:${pad(d.getMinutes())}</span><span><b>${r.who && P(r.who) ? pn(r.who) : 'Alguém'}</b> ${esc(r.text)}</span></div>`;
   });
   openModal(`${head('📜 Histórico')}
-    <p class="small muted">Tudo o que foi criado, mudado ou apagado. O nome é o que cada um escolheu em "Quem é você" no próprio celular.</p>
+    <p class="small muted">As últimas 100 coisas criadas, mudadas ou apagadas. O nome é o que cada um escolheu em "Quem é você" no próprio celular.</p>
     ${html || '<div class="empty">Nada registrado ainda.</div>'}`);
 }
 
@@ -1183,7 +1197,7 @@ function playerModal(id, self) {
   M = { kind: 'player', id, self: !!self, emoji: p?.emoji || EMOJIS[Math.floor(Math.random() * EMOJIS.length)], level: p?.level || '', tempo: p?.tempo || '', proOk: p?.level === 'profissional', proQ: Math.floor(Math.random() * PRO_ASK.length) };
   const used = id && (Object.values(S.matches).some(m => [...(m.teamA || []), ...(m.teamB || [])].includes(id)) || Object.values(S.isoladas).some(x => x.playerId === id));
   const mine = self || (id && id === me());
-  openModal(`${head(self ? 'Seu cadastro' : p ? 'Editar jogador' : 'Novo jogador')}
+  openModal(`${head(self ? 'Seu cadastro' : mine ? 'Meu perfil' : p ? 'Editar jogador' : 'Novo jogador')}
     <label>${mine ? 'Seu nome' : 'Nome'}</label><input id="pname" value="${esc(p?.name || '')}" maxlength="24" autocomplete="off">
     <label>Emoji</label><div class="chips">${EMOJIS.map(e => `<button class="chip ${M.emoji === e ? 'on' : ''}" data-a="emo" data-e="${e}" style="font-size:20px;padding:4px 9px">${e}</button>`).join('')}</div>
     <label>${mine ? 'Há quanto tempo você joga tênis?' : 'Joga tênis há quanto tempo?'}${self ? '' : ' (opcional)'}</label><div class="chips" id="tempochips">${TEMPOS.map(([k, n]) => `<button class="chip ${M.tempo === k ? 'on' : ''}" data-a="tempo" data-v="${k}">${n}</button>`).join('')}</div>
@@ -1222,6 +1236,7 @@ function buildBackup() {
   return o;
 }
 async function doBackup() {
+  try { await loadAllLog(); } catch (e) { console.error(e); return toast('Sem conexão para gerar o backup'); }
   const name = `backup-tenis-${today()}.json`;
   const file = new File([JSON.stringify(buildBackup(), null, 1)], name, { type: 'application/json' });
   const mark = () => save(updateDoc(gref(), { lastBackupAt: Date.now() }));
@@ -1290,6 +1305,7 @@ const TOURS = {
     { sel: '.pchips', t: 'De quem é o painel', d: 'Você aparece primeiro. Toque num amigo para ver os números dele.' },
     { sel: '#main .seg', t: 'Período', d: 'Veja seus números do mês, do ano ou de todo o histórico.' },
     { sel: '.pstats', t: 'Seus números', d: 'Vitórias, derrotas e aproveitamento. O 🔥 aparece com 3 ou mais vitórias seguidas.' },
+    { sel: '.pstats [data-a=editPlayer]', t: 'Seu perfil', d: 'Mude seu nome, emoji, nível e há quanto tempo você joga.' },
     { sel: '.medals h3', t: 'Medalhas', d: 'Conquistas que você vai desbloqueando: 10 vitórias, pneu aplicado, 4 semanas seguidas… As apagadas mostram quanto falta.' },
     { sel: '.evo', t: 'Evolução', d: 'Sua posição no ranking mês a mês.' },
   ],

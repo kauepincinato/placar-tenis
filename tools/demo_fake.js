@@ -26,6 +26,18 @@ function onSnapshot(ref, cb) {
   return () => { const i = listeners.indexOf(f); if (i >= 0) listeners.splice(i, 1); };
 }
 const getDoc = async r => snapDoc(r);
+const orderBy = (f, dir = 'asc') => ({ k: 'order', f, dir }), limit = n => ({ k: 'limit', n });
+const query = (ref, ...cons) => ({ ...ref, cons });
+async function getDocs(q) {
+  const pre = key(q.path) + '/';
+  let docs = [...store.entries()].filter(([k]) => k.startsWith(pre) && !k.slice(pre.length).includes('/')).map(([k, v]) => ({ id: k.slice(pre.length), v }));
+  (q.cons || []).forEach(c => {
+    if (c.k === 'order') docs.sort((a, b) => ((a.v[c.f] > b.v[c.f]) - (a.v[c.f] < b.v[c.f])) * (c.dir === 'desc' ? -1 : 1));
+    if (c.k === 'limit') docs = docs.slice(0, c.n);
+  });
+  docs = docs.map(({ id, v }) => ({ id, data: () => clone(v) }));
+  return { docs, size: docs.length, forEach: fn => docs.forEach(fn) };
+}
 function setPath(o, k, v) { const ps = k.split('.'); let t = o; ps.slice(0, -1).forEach(p => t = t[p] ||= {}); t[ps.at(-1)] = v; }
 async function setDoc(r, d, opt) { const k = key(r.path); const cur = opt?.merge ? (store.get(k) || {}) : {}; store.set(k, { ...cur, ...clone(d) }); notify(); }
 async function updateDoc(r, d) { const cur = store.get(key(r.path)); if (!cur) throw new Error('no doc'); Object.entries(d).forEach(([k, v]) => setPath(cur, k, clone(v))); notify(); }
