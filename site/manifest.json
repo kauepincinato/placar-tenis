@@ -1,0 +1,17 @@
+{
+  "name": "Tênis Galera",
+  "short_name": "Tênis Galera",
+  "description": "Placar, ranking, votações e custos do tênis da galera.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#174535",
+  "theme_color": "#1f5f4a",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada grupo fica em /groups/{chave}, onde a chave é um hash de nome + senha.
+    // Ninguém consegue listar os grupos: só entra quem sabe nome e senha (ou tem o link de convite).
+    match /groups/{gid} {
+      allow get, create, update: if gid.matches('^[a-f0-9]{64}$');
+      allow list, delete: if false;
+
+      match /{col}/{docId} {
+        allow read, write: if gid.matches('^[a-f0-9]{64}$')
+          && col in ['players', 'matches', 'days', 'votes', 'isoladas', 'compras', 'gastos', 'log'];
+      }
+    }
+  }
+}

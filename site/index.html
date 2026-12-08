@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5f4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Tênis Galera</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎾</text></svg>">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Tênis Galera">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f0e8;--card:#fff;--ink:#1d2b24;--muted:#6b7a72;--line:#e3ded2;--court:#1f5f4a;--court2:#2e7d62;--clay:#c8643b;--danger:#c0392b;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--court);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px}
+header .title{font-family:"Barlow Condensed",sans-serif;font-size:23px;letter-spacing:.4px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+header .title .sub{font-family:Inter,sans-serif;font-size:12px;opacity:.75;letter-spacing:0}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px}
+header .back{width:40px;height:40px;padding:0;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center}
+main{padding:14px 14px 40px;max-width:640px;margin:0 auto;position:relative;z-index:1}
+/* tela inicial */
+#court{position:fixed;inset:0;z-index:0;display:none;background:#174535}
+#court svg{width:100%;height:100%;display:block}
+body.home{background:#174535}
+body.home #court{display:block}
+body.home header{display:none}
+body.home main{padding:0 16px}
+.homewrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 7vh) 0 calc(env(safe-area-inset-bottom) + 20px)}
+.logo{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(52px,16vw,76px);line-height:.9;color:#fff;text-transform:uppercase;letter-spacing:1px;text-shadow:0 3px 18px rgba(0,0,0,.35)}
+.logo span{color:#dcef55;display:block}
+.grp{color:rgba(255,255,255,.85);margin-top:10px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:auto 0}
+.tile{background:rgba(255,255,255,.93);border:0;border-radius:18px;padding:14px;text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:2px;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);min-height:104px}
+.tile:active{transform:scale(.98)}
+.tile .ti{font-size:26px}
+.tile .tl{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:23px;line-height:1.1;margin-top:4px}
+.tile .ts{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.first{grid-column:1 / -1;flex-direction:row;align-items:center;gap:12px;min-height:0;background:#fff}
+.tile.first .ti{font-size:34px}
+.tile.wide{grid-column:1 / -1;flex-direction:row;align-items:center;gap:12px;min-height:0;padding:11px 14px}
+.tile.wide .ti{font-size:22px}
+.tile.wide .tl{font-size:19px;margin:0}
+.alert{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--clay);color:#fff;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-weight:600;margin:16px 0 0;width:100%;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.homefoot{color:rgba(255,255,255,.6);font-size:12px;text-align:center;margin-top:14px}
+.setupcards .card{background:rgba(255,255,255,.95)}
+/* jogos */
+.scrollx{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.scrollx .chip{flex:none}
+.dayhead{display:flex;align-items:center;gap:10px;cursor:pointer}
+.dayhead .info{flex:1}
+.dayhead .chev{font-size:20px;color:var(--muted);transition:transform .2s}
+.dayhead.open .chev{transform:rotate(90deg)}
+.badge{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;background:#eef2ee;color:var(--court);margin-left:6px;vertical-align:middle}
+.badge.live{background:#fdeee6;color:var(--clay)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+h2{font-family:"Barlow Condensed",sans-serif;font-size:23px;margin:4px 0 10px;letter-spacing:.3px}
+h3{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;background:var(--court);color:#fff;cursor:pointer}
+.btn.sec{background:#e9efe9;color:var(--court)}
+.btn.ghost{background:none;color:var(--court);padding:8px}
+.btn.danger{background:#fbeae7;color:var(--danger)}
+.btn.clay{background:var(--clay)}
+.btn.block{width:100%}
+.btn.sm{padding:7px 10px;font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.wrap{flex-wrap:wrap}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.sp{height:8px}.sp2{height:14px}
+.seg{display:flex;background:#e7e3d8;border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:8px;font:inherit;font-weight:600;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.chip.on{border-color:var(--court);background:#e3f0ea;color:var(--court);font-weight:600}
+.chip.a{border-color:var(--court);background:var(--court);color:#fff}
+.chip.b{border-color:var(--clay);background:var(--clay);color:#fff}
+input,select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;width:100%;color:var(--ink)}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+.rank{width:100%;border-collapse:collapse}
+.rank td,.rank th{padding:9px 3px;text-align:center;font-variant-numeric:tabular-nums}
+.rank th{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:600}
+.rank .name{text-align:left}
+.rank tr+tr td{border-top:1px solid var(--line)}
+.pos{font-family:"Barlow Condensed",sans-serif;font-size:18px;width:28px}
+.pts{font-weight:700;font-size:16px;color:var(--court)}
+.match{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.match .t{flex:1;font-size:14px}
+.match .t.r{text-align:right}
+.match .w{font-weight:700}
+.score{font-family:"Barlow Condensed",sans-serif;font-size:19px;min-width:62px;text-align:center;background:#f2efe6;border-radius:8px;padding:2px 6px}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:46px;line-height:1;color:var(--court)}
+.banner{background:#fff6dc;border:1px solid #f0d98a;color:#6b5000;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.modal{position:fixed;inset:0;background:rgba(10,20,15,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.modal.hidden{display:none}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+
+.team-a{color:var(--court)}.team-b{color:var(--clay)}
+.cat{padding:10px 0;border-top:1px solid var(--line)}
+.cat:first-of-type{border-top:0}
+.empty{text-align:center;color:var(--muted);padding:22px 8px}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:42px;height:42px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:20px;color:var(--ink)}
+.setrow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.setrow input{width:72px;text-align:center}
+.line{padding:8px 0;border-top:1px solid var(--line)}
+.line>b,.line>span>b,.bal .v,.score{white-space:nowrap}
+.line>b{flex:none;margin-left:8px}
+/* desfazer */
+.undo{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;background:var(--ink);color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;z-index:31;transform:translateY(140%);transition:transform .25s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.undo,.ask{visibility:hidden}
+.undo.show,.ask.show{visibility:visible}
+.undo.show{transform:none}
+.undo button{background:#dcef55;color:var(--ink);border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700}
+.logday{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 4px}
+.logrow{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.logrow .tm{color:var(--muted);font-variant-numeric:tabular-nums;flex:none;width:42px}
+/* medalhas, gráfico, custos */
+.medgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.med{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 6px;border-radius:12px;background:#f4f2ec;opacity:.55}
+.med.ok{opacity:1;background:#fbf3d9;box-shadow:inset 0 0 0 1.5px #ecd27a}
+.med .me{font-size:26px;filter:grayscale(1)}
+.med.ok .me{filter:none}
+.med .mn{font-size:12px;font-weight:600;line-height:1.2}
+.med .mp{font-size:11px;color:var(--muted)}
+.bal{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.bal .v{font-weight:700;font-variant-numeric:tabular-nums}
+.pos-v{color:var(--court)}.neg-v{color:var(--clay)}
+.vsbig{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
+.vsbig .n{font-family:"Barlow Condensed",sans-serif;font-size:52px;line-height:1}
+.vsbar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#eee;margin:10px 0 4px}
+textarea{font:inherit;font-size:14px;width:100%;min-height:180px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+/* tutorial */
+#tour{position:fixed;inset:0;z-index:40}
+#tour .blocker{position:absolute;inset:0}
+#tour .hole{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,20,15,.66);transition:all .25s;pointer-events:none}
+#tour .hole.none{box-shadow:0 0 0 9999px rgba(8,20,15,.72)}
+#tour .tip{position:absolute;left:16px;right:16px;max-width:420px;margin:0 auto;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#tour .tip .step{font-size:12px;font-weight:700;color:var(--clay);text-transform:uppercase;letter-spacing:.5px}
+#tour .tip h4{margin:4px 0;font-family:"Barlow Condensed",sans-serif;font-size:23px}
+#tour .tip p{margin:0 0 12px;font-size:14px;line-height:1.45;color:#33443b}
+#tour .dots{display:flex;gap:4px}
+#tour .dots i{width:6px;height:6px;border-radius:50%;background:#d8d3c6}
+#tour .dots i.on{background:var(--clay)}
+.help{width:36px;height:36px;padding:0!important;border-radius:50%!important;font-weight:700;font-size:17px!important;flex:none}
+.homehelp{position:fixed;top:calc(env(safe-area-inset-top) + 14px);right:14px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:700;font-size:18px}
+.pulse{animation:pulse 1.2s ease-out 3}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,239,85,.9)}100%{box-shadow:0 0 0 14px rgba(220,239,85,0)}}
+.ask{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;background:#fff;color:var(--ink);border-radius:16px;padding:12px 12px 12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;z-index:32;transform:translateY(150%);transition:transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.ask.show{transform:none}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}.ask{transition:none}}
+@media (prefers-reduced-motion:reduce){#tour .hole{transition:none}}
+</style>
+</head>
+<body>
+<div id="court" aria-hidden="true">
+<svg viewBox="0 0 140 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="mesh" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><path d="M0 0L1.6 1.6M1.6 0L0 1.6" stroke="#0d2219" stroke-width=".35"/></pattern>
+    <radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset="65%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".3"/></radialGradient>
+    <linearGradient id="topfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a20" stop-opacity=".35"/><stop offset=".3" stop-color="#0b2a20" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="140" height="300" fill="#174535"/>
+  <rect x="15" y="31" width="110" height="238" fill="#30825f"/>
+  <g fill="#fff" opacity=".035"><rect x="15" y="31" width="110" height="20"/><rect x="15" y="71" width="110" height="20"/><rect x="15" y="111" width="110" height="20"/><rect x="15" y="151" width="110" height="20"/><rect x="15" y="191" width="110" height="20"/><rect x="15" y="231" width="110" height="20"/></g>
+  <g stroke="#f3f6ec" stroke-width="1.1" fill="none" opacity=".92">
+    <rect x="15" y="31" width="110" height="238"/>
+    <path d="M28.7 31V269M111.3 31V269M28.7 86H111.3M28.7 214H111.3M70 86V214M70 31V34.5M70 269V265.5"/>
+  </g>
+  <rect x="10" y="151.4" width="120" height="3.2" fill="#000" opacity=".14"/>
+  <rect x="10" y="148.4" width="120" height="3" fill="#0d2219" opacity=".55"/>
+  <rect x="10" y="148.4" width="120" height="3" fill="url(#mesh)"/>
+  <rect x="10" y="147.8" width="120" height=".9" fill="#f3f6ec"/>
+  <circle cx="10" cy="149.9" r="1.6" fill="#0d2219"/><circle cx="130" cy="149.9" r="1.6" fill="#0d2219"/>
+  <g opacity=".5" fill="#dcef55"><circle cx="99" cy="66" r="1.4" opacity=".35"/><circle cx="104" cy="59" r="2" opacity=".5"/><circle cx="109.5" cy="52" r="2.8" opacity=".7"/></g>
+  <ellipse cx="119" cy="53" rx="5" ry="1.5" fill="#000" opacity=".28"/>
+  <g transform="translate(116 44)">
+    <circle r="4.6" fill="#dcef55"/>
+    <path d="M-4.3 -1.6C-1.6 -0.6 -1.2 2.6 -2.6 3.7M4.3 1.6C1.6 0.6 1.2 -2.6 2.6 -3.7" stroke="#fff" stroke-width=".7" fill="none" stroke-linecap="round"/>
+    <circle cx="-1.4" cy="-1.6" r="1.4" fill="#fff" opacity=".25"/>
+  </g>
+  <rect width="140" height="300" fill="url(#topfade)"/>
+  <rect width="140" height="300" fill="url(#vig)"/>
+</svg>
+</div>
+<header id="top"></header>
+<main id="main"></main>
+<div id="modal" class="modal hidden"></div>
+<div id="toast" class="toast"></div>
+<div id="undo" class="undo" role="status"></div>
+<div id="ask" class="ask" role="dialog" aria-label="Tutorial"></div>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ================== COLE AQUI A CONFIGURAÇÃO DO SEU FIREBASE ==================
+const firebaseConfig = {
+  apiKey: "AIzaSyCE6cyZOs6Llf90DB9c7HgdnIy3J77bBIU",
+  authDomain: "placar-tenis-60f61.firebaseapp.com",
+  projectId: "placar-tenis-60f61",
+  storageBucket: "placar-tenis-60f61.firebasestorage.app",
+  messagingSenderId: "352328258733",
+  appId: "1:352328258733:web:ed6ad55d1c0911e19de224"
+};
+// ==============================================================================
+
+const COLS = ['players', 'matches', 'days', 'votes', 'isoladas', 'compras', 'gastos', 'log'];
+const CATS = [
+  { id: 'craque', e: '🏆', n: 'Craque do dia', s: 1 },
+  { id: 'saque', e: '🎯', n: 'Melhor saque', s: 1 },
+  { id: 'voleio', e: '🕸️', n: 'Melhor voleio / rede', s: 1 },
+  { id: 'maratonista', e: '🏃', n: 'Maratonista (correu mais)', s: 1 },
+  { id: 'muralha', e: '🧱', n: 'Muralha (devolveu tudo)', s: 1 },
+  { id: 'parceiro', e: '🤝', n: 'Parceiro ideal', s: 1 },
+  { id: 'sono', e: '😴', n: 'Bela Adormecida (estava com sono)', s: 0 },
+  { id: 'isolador', e: '🚀', n: 'Isolador Oficial', s: 0 },
+  { id: 'desculpa', e: '🙄', n: 'Rei da Desculpa', s: 0 },
+  { id: 'juiz', e: '🧑‍⚖️', n: 'Juiz Ladrão (bola fora duvidosa)', s: 0 },
+  { id: 'fominha', e: '🍽️', n: 'Fominha (quis pegar tudo)', s: 0 },
+  { id: 'turista', e: '📸', n: 'Turista (mais conversou que jogou)', s: 0 },
+  { id: 'reclamao', e: '📢', n: 'Reclamão (mais reclamou)', s: 0 },
+];
+const EMOJIS = ['🎾','🔥','🦁','🐯','🦊','🐻','🐼','🦅','🦈','🐢','🚀','⚡','👑','🤖','👽','🥑','🍕','🍺','😎','🤠','🥷','🧙','🐐','🦖'];
+const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const WD = ['dom','seg','ter','qua','qui','sex','sáb'];
+const DAY = 86400000;
+
+// ---------- utilidades ----------
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const fmtD = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const wd = s => WD[parseD(s).getDay()];
+const daysSince = s => { const t = new Date(); return Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - parseD(s)) / DAY); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const norm = s => s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+async function sha256(t) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const groupKey = (name, pass) => sha256(`placar-tenis|${norm(name)}|${pass}`);
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2400); }
+const fail = e => { console.error(e); toast('Erro ao salvar' + (e?.code ? ` (${e.code})` : '')); };
+const save = p => p.catch(fail);
+
+// ---------- Firebase ----------
+const configured = !!firebaseConfig.apiKey && firebaseConfig.apiKey !== 'COLE_AQUI';
+let db = null;
+if (configured) {
+  const app = initializeApp(firebaseConfig);
+  try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+  catch { db = getFirestore(app); }
+}
+
+// ---------- estado ----------
+const now0 = new Date();
+const S = { gid: null, group: null, loaded: false, tab: 'ranking', pmode: 'mes', py: now0.getFullYear(), pm: now0.getMonth() + 1, hall: 'geral', painelId: null, jm: null, dayToggle: new Set(), pushed: false };
+COLS.forEach(c => S[c] = {});
+let unsubs = [];
+let M = null; // estado do modal aberto
+
+const P = id => S.players[id];
+const pn = id => { const p = P(id); return p ? `${p.emoji || '🎾'} ${esc(p.name)}` : '<span class="muted">?</span>'; };
+const pshort = id => { const p = P(id); return p ? esc(p.name) : '?'; };
+const activePlayers = () => Object.values(S.players).filter(p => !p.archived).sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+const gref = () => doc(db, 'groups', S.gid);
+const cref = (c, id) => doc(db, 'groups', S.gid, c, id);
+const me = () => S.gid ? LS.get('tenis.me.' + S.gid, null) : null;
+const settings = () => ({ win: S.group?.settings?.win ?? 3, loss: S.group?.settings?.loss ?? 1 });
+
+// ---------- grupos ----------
+const myGroups = () => LS.get('tenis.groups', []);
+function rememberGroup(gid, name) { LS.set('tenis.groups', [{ gid, name }, ...myGroups().filter(x => x.gid !== gid)]); LS.set('tenis.current', gid); }
+function forgetGroup(gid) { LS.set('tenis.groups', myGroups().filter(x => x.gid !== gid)); if (LS.get('tenis.current') === gid) LS.del('tenis.current'); }
+function stopListening() { unsubs.forEach(u => u()); unsubs = []; }
+
+function openGroup(gid) {
+  stopListening();
+  Object.assign(S, { gid, group: null, loaded: false, tab: 'home', jm: null, painelId: null });
+  COLS.forEach(c => S[c] = {});
+  LS.set('tenis.current', gid);
+  unsubs.push(onSnapshot(gref(), snap => {
+    if (!snap.exists()) { toast('Grupo não encontrado'); forgetGroup(gid); closeGroup(); return; }
+    S.group = snap.data(); S.loaded = true;
+    rememberGroup(gid, S.group.name);
+    render();
+  }, e => { console.error(e); toast('Sem conexão com o banco'); }));
+  COLS.forEach(c => unsubs.push(onSnapshot(collection(db, 'groups', gid, c), snap => {
+    const m = {}; snap.forEach(d => m[d.id] = { id: d.id, ...d.data() }); S[c] = m; render();
+  }, e => console.error(e))));
+  render();
+}
+function closeGroup() { stopListening(); S.gid = null; S.group = null; closeModal(); render(); }
+
+// ---------- cálculos ----------
+function inPeriod(date) {
+  if (S.pmode === 'geral') return true;
+  if (S.pmode === 'ano') return date.startsWith(String(S.py));
+  return date.startsWith(`${S.py}-${pad(S.pm)}`);
+}
+function matchGames(m) {
+  if (m.format === 'sets') { let a = 0, b = 0; (m.sets || []).forEach(([x, y]) => { a += +x || 0; b += +y || 0; }); return [a, b]; }
+  return [+m.scoreA || 0, +m.scoreB || 0];
+}
+const scoreText = m => m.format === 'sets' ? (m.sets || []).map(([x, y]) => `${x}-${y}`).join(' ') : `${m.scoreA} x ${m.scoreB}`;
+function standings(filter) {
+  const { win, loss } = settings(); const t = {};
+  const get = id => t[id] ||= { id, pts: 0, j: 0, v: 0, gf: 0, ga: 0 };
+  Object.values(S.matches).filter(m => filter(m.date)).forEach(m => {
+    const [ga, gb] = matchGames(m);
+    (m.teamA || []).forEach(id => { const r = get(id); r.j++; r.gf += ga; r.ga += gb; if (m.winner === 'A') { r.v++; r.pts += win; } else r.pts += loss; });
+    (m.teamB || []).forEach(id => { const r = get(id); r.j++; r.gf += gb; r.ga += ga; if (m.winner === 'B') { r.v++; r.pts += win; } else r.pts += loss; });
+  });
+  return Object.values(t).sort((a, b) => b.pts - a.pts || (b.v / b.j) - (a.v / a.j) || (b.gf - b.ga) - (a.gf - a.ga));
+}
+const dayMatches = date => Object.values(S.matches).filter(m => m.date === date).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+const dayVotes = date => Object.values(S.votes).filter(v => v.date === date);
+const isLocked = date => !!S.days[date]?.closed;
+const catName = c => c.n.split(' (')[0];
+function votesFor(days) {
+  const per = {};
+  days.forEach(d => dayVotes(d.date).forEach(v => Object.entries(v.picks || {}).forEach(([c, p]) => { (per[p] ||= {})[c] = (per[p][c] || 0) + 1; })));
+  return per;
+}
+function topCat(counts, serious) {
+  const e = CATS.filter(c => !!c.s === serious && counts?.[c.id]).map(c => [c, counts[c.id]]);
+  if (!e.length) return null;
+  const max = Math.max(...e.map(x => x[1]));
+  return { cats: e.filter(x => x[1] === max).map(x => x[0]), n: max };
+}
+const topCatText = t => t ? `${t.cats.map(c => `${c.e} ${catName(c)}`).join(' / ')} <span class="muted small">(${t.n} voto${t.n > 1 ? 's' : ''})</span>` : '<span class="muted">—</span>';
+function voteState(day) { const v = day?.vote; if (!v) return 'none'; return (v.closed || Date.now() > v.closesAt) ? 'closed' : 'open'; }
+function tally(date) {
+  const vs = dayVotes(date), res = {};
+  CATS.forEach(c => {
+    const cnt = {}; vs.forEach(v => { const p = v.picks?.[c.id]; if (p) cnt[p] = (cnt[p] || 0) + 1; });
+    const max = Math.max(0, ...Object.values(cnt));
+    res[c.id] = { max, winners: max ? Object.keys(cnt).filter(k => cnt[k] === max) : [] };
+  });
+  return { res, n: vs.length };
+}
+
+// ---------- telas ----------
+const APP_NAME = 'Tênis Galera';
+const TABS = [['painel', '👤', 'Meu painel'], ['ranking', '🏆', 'Ranking'], ['jogos', '🎾', 'Jogos'], ['votos', '🗳️', 'Votação'], ['rivais', '⚔️', 'Confronto'], ['custos', '💰', 'Custos'], ['bolinhas', '🟡', 'Bolinhas'], ['mais', '⚙️', 'Mais']];
+const logoHtml = () => { const [a, ...b] = APP_NAME.split(' '); return `<div class="logo">${esc(a)}<span>${esc(b.join(' '))}</span></div>`; };
+
+function render() {
+  if (!configured) return renderNoConfig();
+  if (!S.gid) return renderSetup();
+  const home = S.tab === 'home';
+  document.body.classList.toggle('home', home);
+  if (!S.loaded) { $('#main').innerHTML = `<div class="homewrap">${logoHtml()}<div class="grp">Carregando…</div></div>`; document.body.classList.add('home'); return; }
+  if (home) { $('#main').innerHTML = vHome(); afterRender(); return; }
+  const t = TABS.find(x => x[0] === S.tab);
+  $('#top').innerHTML = `<button class="back" data-a="home" aria-label="Voltar">‹</button><div class="title">${t[1]} ${t[2]}<div class="sub">${esc(S.group?.name || '')}</div></div>${TOURS[S.tab] ? '<button class="help" data-a="help" aria-label="Tutorial desta tela">?</button>' : ''}`;
+  $('#main').innerHTML = { ranking: vRanking, painel: vPainel, jogos: vJogos, votos: vVotos, rivais: vRivais, custos: vCustos, bolinhas: vBolinhas, mais: vMais }[S.tab]();
+  afterRender();
+}
+function afterRender() {
+  requestAnimationFrame(() => {
+    if (T && T.name !== S.tab) tourEnd(false);
+    if ($('#ask').dataset.t !== S.tab) hideAsk();
+    if (T) drawTour(false); else setTimeout(maybeTour, 250);
+  });
+}
+
+function vHome() {
+  const m = me(), monthKey = today().slice(0, 7);
+  const leader = standings(d => d.startsWith(monthKey))[0];
+  const days = Object.values(S.days).sort((a, b) => b.date.localeCompare(a.date));
+  const open = days.filter(d => voteState(d) === 'open');
+  const live = days.find(d => !d.closed);
+  const lastBuy = Object.values(S.compras).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const rs = m && P(m) ? playerRankLine(m) : 'escolha quem é você';
+  const sub = {
+    painel: m && P(m) ? `${P(m).emoji || '🎾'} ${esc(P(m).name)} · ${rs}` : 'escolha quem é você',
+    ranking: leader ? `líder do mês: ${pshort(leader.id)}` : 'sem jogos este mês',
+    jogos: live ? `em andamento: ${fmtD(live.date).slice(0, 5)}` : days[0] ? `último: ${fmtD(days[0].date).slice(0, 5)}` : 'nenhum jogo ainda',
+    votos: open.length ? `${open.length} aberta${open.length > 1 ? 's' : ''}` : 'hall da fama',
+    bolinhas: lastBuy ? `compradas há ${daysSince(lastBuy.date)} dias` : 'registrar compra',
+    rivais: (() => { const r = rivalries()[0]; return r ? `${pshort(r.a)} x ${pshort(r.b)}` : 'quem ganha de quem'; })(),
+    custos: m && P(m) ? (() => { const v = balances()[m] || 0; return Math.abs(v) < 0.01 ? 'tudo certo ✓' : v > 0 ? `você recebe ${money(v)}` : `você deve ${money(-v)}`; })() : 'quadra e bolinhas',
+    mais: 'jogadores e backup',
+  };
+  const nx = S.group.next;
+  if (nx && nx.date >= today()) sub.jogos = `próximo: ${wd(nx.date)} ${fmtD(nx.date).slice(0, 5)}${nx.time ? ' ' + esc(nx.time) : ''}`;
+  const alert = open.length && m && (open[0].attendees || []).includes(m) && !S.votes[`${open[0].date}_${m}`]
+    ? `<button class="alert" data-a="vote" data-d="${open[0].date}"><span>🗳️ Votação do dia ${fmtD(open[0].date).slice(0, 5)} aberta</span><span>Votar ›</span></button>`
+    : nx && nx.date >= today() && m && P(m) && !nx.rsvp?.[m] ? `<button class="alert" data-a="tab" data-t="jogos"><span>📅 Próximo jogo ${wd(nx.date)} ${fmtD(nx.date).slice(0, 5)}. Você vai?</span><span>Responder ›</span></button>` : '';
+  return `<button class="homehelp help" data-a="help" aria-label="Tutorial">?</button><div class="homewrap">
+    ${logoHtml()}
+    <div class="grp">${esc(S.group.name)} <button data-a="switchGroup">trocar grupo</button></div>
+    ${alert}
+    <div class="menu">${TABS.map(([k, i, l], n) => `<button class="tile ${n === 0 ? 'first' : n === TABS.length - 1 ? 'wide' : ''}" data-a="tab" data-t="${k}"><span class="ti">${i}</span><span><span class="tl" style="display:block">${l}</span><span class="ts" style="display:block">${sub[k]}</span></span></button>`).join('')}</div>
+    ${!isStandalone() ? `<button class="alert" style="background:rgba(255,255,255,.16);box-shadow:none;margin-top:14px" data-a="install"><span>📲 Instalar o app no celular</span><span>›</span></button>` : ''}
+    <div class="homefoot">${meBannerText()}</div>
+  </div>`;
+}
+function playerRankLine(id) {
+  const rows = standings(d => d.startsWith(today().slice(0, 7))), i = rows.findIndex(r => r.id === id);
+  return i >= 0 ? `${i + 1}º no mês` : 'sem jogos no mês';
+}
+const meBannerText = () => !activePlayers().length ? 'Comece cadastrando os jogadores em Mais' : (me() && P(me()) ? '' : 'Toque em Meu painel e diga quem é você');
+
+function renderNoConfig() {
+  document.body.classList.add('home');
+  $('#main').innerHTML = `<div class="homewrap">${logoHtml()}<div class="card" style="margin-top:24px"><h2>Falta configurar</h2><p>Abra o <b>index.html</b> e cole a configuração do Firebase no bloco <code>firebaseConfig</code> (passo 1 do guia).</p></div></div>`;
+}
+
+function renderSetup() {
+  document.body.classList.add('home');
+  const gs = myGroups();
+  $('#main').innerHTML = `<div class="homewrap setupcards" style="min-height:0">
+    ${logoHtml()}<div class="grp">Ranking, bolinhas e votações da galera.</div><div style="height:28px"></div>
+    ${gs.length ? `<div class="card"><h3>Meus grupos</h3>${gs.map(g => `<button class="btn sec block" style="margin-bottom:8px;justify-content:space-between" data-a="pickGroup" data-gid="${g.gid}">${esc(g.name)}<span>›</span></button>`).join('')}</div>` : ''}
+    <div class="card"><h3>Entrar num grupo</h3>
+      <label>Nome do grupo</label><input id="jn" autocomplete="off">
+      <label>Senha</label><input id="jp" type="password">
+      <div class="sp2"></div><button class="btn block" data-a="join">Entrar</button></div>
+    <div class="card"><h3>Criar grupo novo</h3>
+      <label>Nome do grupo</label><input id="cn" placeholder="Ex: Tênis de quinta" autocomplete="off">
+      <label>Senha do grupo</label><input id="cp" type="password">
+      <label>Repita a senha</label><input id="cp2" type="password">
+      <div class="sp2"></div><button class="btn block" data-a="create">Criar grupo</button>
+      <p class="small muted">Quem souber nome + senha entra. Maiúsculas e acentos no nome não importam. A senha não pode ser recuperada nem trocada, então guarde bem.</p></div></div>`;
+}
+
+function meBanner() {
+  if (!activePlayers().length) return `<div class="banner"><span>Comece cadastrando os jogadores.</span><button class="btn sm sec" data-a="tab" data-t="mais">Cadastrar</button></div>`;
+  const m = me(); if (m && P(m)) return '';
+  return `<div class="banner"><span>Quem é você neste celular? (para votar)</span><button class="btn sm sec" data-a="pickMe">Escolher</button></div>`;
+}
+function backupBanner() {
+  const g = S.group; if (!Object.keys(S.matches).length) return '';
+  const last = Math.max(g.lastBackupAt || 0, g.lastAutoBackupAt || 0) || g.createdAt || Date.now();
+  if (Date.now() - last < 30 * DAY) return '';
+  return `<div class="banner"><span>💾 Mais de 30 dias sem backup.</span><button class="btn sm sec" data-a="backup">Baixar</button></div>`;
+}
+function periodNav() {
+  const mn = MONTHS[S.pm - 1];
+  const label = S.pmode === 'mes' ? `${mn[0].toUpperCase() + mn.slice(1)} ${S.py}` : S.pmode === 'ano' ? `${S.py}` : 'Desde o início';
+  const arrows = S.pmode !== 'geral';
+  return `<div class="seg" style="margin-bottom:8px">${[['mes', 'Mês'], ['ano', 'Ano'], ['geral', 'Geral']].map(([k, l]) => `<button class="${S.pmode === k ? 'on' : ''}" data-a="pmode" data-m="${k}">${l}</button>`).join('')}</div>
+  <div class="row between" style="margin-bottom:8px;min-height:38px">${arrows ? '<button class="btn ghost" data-a="pstep" data-d="-1">‹</button>' : '<span></span>'}<strong>${label}</strong>${arrows ? '<button class="btn ghost" data-a="pstep" data-d="1">›</button>' : '<span></span>'}</div>`;
+}
+
+function vRanking() {
+  const rows = standings(inPeriod); const { win, loss } = settings();
+  let h = backupBanner() + meBanner() + periodNav();
+  if (!rows.length) h += `<div class="card empty">Nenhuma partida nesse período.<div class="sp2"></div><button class="btn" data-a="tab" data-t="jogos">Registrar jogo</button></div>`;
+  const stk = streaks();
+  if (rows.length) h += `<div class="card" style="padding:6px 10px"><table class="rank"><tr><th></th><th class="name">Jogador</th><th>Pts</th><th>J</th><th>V</th><th>%</th><th>Saldo</th></tr>${rows.map((r, i) => {
+    const s = r.gf - r.ga;
+    return `<tr><td class="pos">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="name">${pn(r.id)}${fire(r.id, stk)}</td><td class="pts">${r.pts}</td><td>${r.j}</td><td>${r.v}</td><td>${Math.round(r.v / r.j * 100)}%</td><td>${s > 0 ? '+' : ''}${s}</td></tr>`;
+  }).join('')}</table></div>`;
+  h += `<p class="small muted" style="text-align:center">🔥 = 3+ vitórias seguidas · Vitória ${win} pts · Derrota ${loss} pt · Desempate: % de vitórias, depois saldo de games</p>`;
+  return h + duoCard();
+}
+function duoCard() {
+  const t = {};
+  Object.values(S.matches).filter(m => m.type === 'duplas' && inPeriod(m.date)).forEach(m => {
+    [['A', m.teamA], ['B', m.teamB]].forEach(([side, tm]) => {
+      if (!tm || tm.length !== 2) return;
+      const ids = [...tm].sort(), k = ids.join('|'); const r = t[k] ||= { ids, j: 0, v: 0 };
+      r.j++; if (m.winner === side) r.v++;
+    });
+  });
+  const rows = Object.values(t).filter(r => r.j >= 2).sort((a, b) => b.v / b.j - a.v / a.j || b.j - a.j).slice(0, 3);
+  if (!rows.length) return '';
+  return `<div class="card"><h3>Duplas que mais funcionam</h3>${rows.map(r => `<div class="row between line"><span>${pn(r.ids[0])} + ${pn(r.ids[1])}</span><span class="small muted">${r.v}/${r.j} vitórias</span></div>`).join('')}</div>`;
+}
+
+function vJogos() {
+  const days = Object.values(S.days).sort((a, b) => b.date.localeCompare(a.date));
+  let h = nextCard() + `<button class="btn block" data-a="newDay" style="margin-bottom:12px">+ Novo dia de jogo</button>`;
+  if (!activePlayers().length) h += meBanner();
+  if (!days.length) return h + `<div class="card empty">Nenhum jogo ainda.</div>`;
+  const months = [...new Set(days.map(d => d.date.slice(0, 7)))];
+  const sel = months.includes(S.jm) ? S.jm : months[0];
+  const lbl = ym => `${MONTHS[+ym.slice(5) - 1].slice(0, 3)}/${ym.slice(2, 4)}`;
+  h += `<div class="chips scrollx">${months.map(ym => `<button class="chip ${ym === sel ? 'on' : ''}" data-a="jmonth" data-m="${ym}">${lbl(ym)} <span class="small muted">${days.filter(d => d.date.startsWith(ym)).length}</span></button>`).join('')}</div>`;
+  return h + days.filter(d => d.date.startsWith(sel)).map(dayCard).join('');
+}
+const dayOpen = d => S.dayToggle.has(d.date) ? !!d.closed : !d.closed;
+function dayCard(d) {
+  const ms = dayMatches(d.date), isoBy = {};
+  Object.values(S.isoladas).filter(x => x.date === d.date).forEach(x => isoBy[x.playerId] = (isoBy[x.playerId] || 0) + (+x.qty || 1));
+  const vs = voteState(d), att = d.attendees || [], locked = !!d.closed;
+  const voteBtn = vs === 'none' ? ''
+    : vs === 'open' ? `<button class="btn sm clay" data-a="vote" data-d="${d.date}">🗳️ Votar (${dayVotes(d.date).length}/${att.length})</button>`
+    : `<button class="btn sm sec" data-a="results" data-d="${d.date}">🏅 Resultado</button>`;
+  const open = dayOpen(d);
+  const badge = !locked ? '<span class="badge live">em andamento</span>' : vs === 'open' ? '<span class="badge live">votação aberta</span>' : '<span class="badge">🔒 encerrado</span>';
+  const winsDay = {}; ms.forEach(m => (m.winner === 'A' ? m.teamA : m.teamB).forEach(id => winsDay[id] = (winsDay[id] || 0) + 1));
+  const wsorted = Object.entries(winsDay).sort((a, b) => b[1] - a[1]);
+  const top = wsorted.length && wsorted.filter(x => x[1] === wsorted[0][1]).length <= 2 ? wsorted[0] : null;
+  const headHtml = `<div class="dayhead ${open ? 'open' : ''}" data-a="toggleDay" data-d="${d.date}"><div class="info"><h2 style="margin:0;display:inline">${wd(d.date)}, ${fmtD(d.date).slice(0, 5)}</h2>${badge}
+    <div class="small muted" style="margin-top:2px">${att.length} jogador${att.length !== 1 ? 'es' : ''} · ${ms.length} partida${ms.length !== 1 ? 's' : ''}${top ? ` · destaque: ${pshort(top[0])} (${top[1]}V)` : ''}</div></div><span class="chev">›</span></div>`;
+  if (!open) return `<div class="card">${headHtml}</div>`;
+  return `<div class="card">${headHtml}
+    <div class="row between" style="margin-top:10px"><div class="chips">${att.map(id => `<span class="chip">${pn(id)}</span>`).join('') || '<span class="muted small">Ninguém marcado</span>'}</div>${locked ? '' : `<button class="btn ghost sm" style="flex:none" data-a="editDay" data-d="${d.date}">✏️ Presença</button>`}</div>
+    <div style="height:6px"></div>
+    ${ms.map(matchRow).join('')}
+    ${Object.keys(isoBy).length ? `<div class="small line">🚀 Isoladas: ${Object.entries(isoBy).map(([id, q]) => `${pshort(id)} ${q}`).join(' · ')}</div>` : ''}
+    <div class="row wrap" style="margin-top:10px">
+      ${locked ? voteBtn + `<button class="btn sm sec" data-a="dayShare" data-d="${d.date}">📲 Resumo</button>` : `
+      <button class="btn sm" data-a="newMatch" data-d="${d.date}">+ Partida</button>
+      <button class="btn sm sec" data-a="draw" data-d="${d.date}">🎲 Sortear</button>
+      <button class="btn sm sec" data-a="newIso" data-d="${d.date}">🚀 Isolada</button>
+      <button class="btn sm clay" data-a="closeDay" data-d="${d.date}">✅ Encerrar dia</button>`}
+    </div></div>`;
+}
+function matchRow(m) {
+  const a = (m.teamA || []).map(pshort).join(' / '), b = (m.teamB || []).map(pshort).join(' / ');
+  return `<div class="match" data-a="editMatch" data-id="${m.id}"><div class="t ${m.winner === 'A' ? 'w' : ''}">${a}</div><div class="score">${scoreText(m)}</div><div class="t r ${m.winner === 'B' ? 'w' : ''}">${b}</div></div>`;
+}
+
+function vVotos() {
+  const days = Object.values(S.days).sort((a, b) => b.date.localeCompare(a.date));
+  const open = days.filter(d => voteState(d) === 'open'), closed = days.filter(d => voteState(d) === 'closed');
+  let h = meBanner();
+  h += open.length ? open.map(d => `<div class="card"><div class="row between"><div><b>Votação aberta</b><div class="small muted">${wd(d.date)}, ${fmtD(d.date)} · ${dayVotes(d.date).length}/${(d.attendees || []).length} votaram</div></div><button class="btn clay" data-a="vote" data-d="${d.date}">Votar</button></div></div>`).join('')
+    : `<div class="card small muted">Nenhuma votação aberta. Ela abre quando alguém que jogou toca em "Encerrar dia" na aba Jogos.</div>`;
+  if (closed[0]) h += `<button class="btn sec block" style="margin-bottom:12px" data-a="results" data-d="${closed[0].date}">🏅 Último resultado (${fmtD(closed[0].date)})</button>`;
+  const y = String(new Date().getFullYear());
+  const sel = closed.filter(d => S.hall === 'geral' || d.date.startsWith(y));
+  const wins = {};
+  sel.forEach(d => {
+    const { res } = tally(d.date);
+    CATS.forEach(c => res[c.id].winners.forEach(p => { (wins[c.id] ||= {})[p] = (wins[c.id][p] || 0) + 1; }));
+  });
+  const vr = votesFor(sel);
+  h += `<h2>Hall da fama</h2><div class="seg" style="margin-bottom:10px">${[['ano', y], ['geral', 'Geral']].map(([k, l]) => `<button class="${S.hall === k ? 'on' : ''}" data-a="hall" data-m="${k}">${l}</button>`).join('')}</div>`;
+  if (!Object.keys(vr).length) return h + `<div class="card empty">Os prêmios aparecem aqui quando as votações fecharem.</div>`;
+  h += `<div class="card fame"><h3>A fama de cada um</h3>${Object.keys(vr).sort((a, b) => pshort(a).localeCompare(pshort(b), 'pt')).map(p => `<div class="cat"><div style="font-weight:600;margin-bottom:2px">${pn(p)}</div><div class="small">Sério: ${topCatText(topCat(vr[p], true))}</div><div class="small">Zoeira: ${topCatText(topCat(vr[p], false))}</div></div>`).join('')}</div>`;
+  h += `<div class="card"><h3>Recordistas por categoria</h3>${CATS.filter(c => wins[c.id]).map(c => {
+    const top = Object.entries(wins[c.id]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return `<div class="cat"><div style="font-weight:600">${c.e} ${c.n}</div><div class="small muted">${top.map(([p, n]) => `${pshort(p)} (${n})`).join(' · ')}</div></div>`;
+  }).join('')}</div>`;
+  return h;
+}
+
+function playerStats(id) {
+  const { win, loss } = settings();
+  const ms = Object.values(S.matches).filter(m => inPeriod(m.date) && [...(m.teamA || []), ...(m.teamB || [])].includes(id))
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+  const r = { j: 0, v: 0, d: 0, pts: 0, opp: {}, par: {}, ms };
+  const bump = (o, k, won) => { const x = o[k] ||= { w: 0, l: 0 }; won ? x.w++ : x.l++; };
+  ms.forEach(m => {
+    const inA = m.teamA.includes(id), mine = inA ? m.teamA : m.teamB, other = inA ? m.teamB : m.teamA;
+    const won = m.winner === (inA ? 'A' : 'B');
+    r.j++; if (won) { r.v++; r.pts += win; } else { r.d++; r.pts += loss; }
+    other.forEach(o => bump(r.opp, o, won));
+    mine.filter(x => x !== id).forEach(p => bump(r.par, p, won));
+  });
+  r.dias = Object.values(S.days).filter(d => inPeriod(d.date) && (d.attendees || []).includes(id)).length;
+  r.iso = Object.values(S.isoladas).filter(x => x.playerId === id && inPeriod(x.date)).reduce((s, x) => s + (+x.qty || 1), 0);
+  return r;
+}
+function topBy(o, k) {
+  const e = Object.entries(o).filter(([, x]) => x[k] > 0); if (!e.length) return null;
+  const max = Math.max(...e.map(([, x]) => x[k]));
+  return { ids: e.filter(([, x]) => x[k] === max).map(([i]) => i), n: max };
+}
+function bestPositions(id) {
+  const months = [...new Set(Object.values(S.matches).map(m => m.date.slice(0, 7)))], out = [];
+  const add = (key, label, kind) => { const rows = standings(d => d.startsWith(key)), i = rows.findIndex(r => r.id === id); if (i >= 0) out.push({ label, kind, pos: i + 1, of: rows.length }); };
+  months.forEach(ym => add(ym, `${MONTHS[+ym.slice(5) - 1].slice(0, 3)}/${ym.slice(0, 4)}`, 'Mês'));
+  [...new Set(months.map(m => m.slice(0, 4)))].forEach(y => add(y, y, 'Ano'));
+  return out.sort((a, b) => a.pos - b.pos || b.label.localeCompare(a.label));
+}
+function myScore(m, inA) {
+  if (m.format === 'sets') return (m.sets || []).map(([x, y]) => inA ? `${x}-${y}` : `${y}-${x}`).join(' ');
+  return inA ? `${m.scoreA} x ${m.scoreB}` : `${m.scoreB} x ${m.scoreA}`;
+}
+function vPainel() {
+  const ps = activePlayers(); if (!ps.length) return meBanner();
+  const m = me(), id = S.painelId && P(S.painelId) ? S.painelId : (m && P(m) ? m : null);
+  if (!id) return meBanner() + '<div class="card empty">Escolha quem é você para ver seu painel.</div>';
+  const line = (l, v) => `<div class="row between line"><span>${l}</span><b style="text-align:right">${v}</b></div>`;
+  const who = t => t ? `${t.ids.map(pshort).join(', ')} <span class="muted small">(${t.n}x)</span>` : '<span class="muted">—</span>';
+  const order = [...ps.filter(p => p.id === m), ...ps.filter(p => p.id !== m)];
+  let h = `<div class="chips pchips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-bottom:8px">${order.map(p => `<button class="chip ${p.id === id ? 'on' : ''}" style="flex:none" data-a="painel" data-id="${p.id}">${p.emoji || '🎾'} ${esc(p.name)}${p.id === m ? ' (você)' : ''}</button>`).join('')}</div>`;
+  h += periodNav();
+  const r = playerStats(id);
+  h += `<div class="card pstats"><div class="row" style="gap:12px"><div style="font-size:40px">${P(id).emoji || '🎾'}</div><div style="flex:1"><h2 style="margin:0">${esc(P(id).name)}${fire(id, streaks())}</h2><div class="small muted">${r.dias} dia(s) de jogo · ${r.j} partida(s) · 🚀 ${r.iso} isolada(s)</div></div></div>
+    <div class="row" style="margin-top:12px;text-align:center">${[['Vitórias', r.v], ['Derrotas', r.d], ['Aproveit.', r.j ? Math.round(r.v / r.j * 100) + '%' : '—'], ['Pontos', r.pts]].map(([l, v]) => `<div style="flex:1"><div class="big" style="font-size:30px">${v}</div><div class="small muted">${l}</div></div>`).join('')}</div></div>`;
+  if (r.j) {
+    h += `<div class="card"><h3>Adversários</h3>${line('😎 Quem você mais venceu', who(topBy(r.opp, 'w')))}${line('😤 Quem mais te venceu', who(topBy(r.opp, 'l')))}</div>`;
+    if (Object.keys(r.par).length) h += `<div class="card"><h3>Parceiros</h3>${line('🤝 Com quem mais ganhou', who(topBy(r.par, 'w')))}${line('💔 Com quem mais perdeu', who(topBy(r.par, 'l')))}</div>`;
+  }
+  const pos = bestPositions(id).slice(0, 6);
+  if (pos.length) h += `<div class="card"><h3>Melhores colocações (histórico)</h3>${pos.map(p => `<div class="row between line"><span>${p.pos <= 3 ? ['🥇', '🥈', '🥉'][p.pos - 1] : '🎾'} ${p.pos}º lugar</span><span class="small muted">${p.kind} ${p.label} · ${p.of} jogadores</span></div>`).join('')}</div>`;
+  const closedDays = Object.values(S.days).filter(d => voteState(d) === 'closed' && inPeriod(d.date));
+  const won = {}; closedDays.forEach(d => { const { res } = tally(d.date); CATS.forEach(c => { if (res[c.id].winners.includes(id)) won[c.id] = (won[c.id] || 0) + 1; }); });
+  const vf = votesFor(closedDays)[id];
+  h += `<div class="card"><h3>Votações</h3>${line('Mais votado (sério)', topCatText(topCat(vf, true)))}${line('Mais votado (zoeira)', topCatText(topCat(vf, false)))}
+    <div class="line"><div class="small muted" style="margin-bottom:6px">Prêmios ganhos</div>${Object.keys(won).length ? `<div class="chips">${CATS.filter(c => won[c.id]).map(c => `<span class="chip">${c.e} ${catName(c)}${won[c.id] > 1 ? ` ×${won[c.id]}` : ''}</span>`).join('')}</div>` : '<span class="muted small">Nenhum ainda</span>'}</div></div>`;
+  const md = medals(id), got = md.filter(x => x.ok).length;
+  h += `<div class="card medals"><h3>Medalhas · ${got}/${md.length}</h3><div class="medgrid">${md.map(x => `<div class="med ${x.ok ? 'ok' : ''}"><span class="me">${x.e}</span><span class="mn">${x.n}</span>${x.ok ? '' : `<span class="mp">${x.val}/${x.goal}</span>`}</div>`).join('')}</div></div>`;
+  const evo = evolution(id);
+  if (evo.filter(p => p.pos).length >= 2) h += `<div class="card evo"><h3>Evolução no ranking mensal</h3>${evoSvg(evo)}</div>`;
+  if (r.j) h += `<div class="card"><h3>Últimas partidas</h3>${r.ms.slice(0, 8).map(x => {
+    const inA = x.teamA.includes(id), ok = x.winner === (inA ? 'A' : 'B');
+    const par = (inA ? x.teamA : x.teamB).filter(p => p !== id), opp = inA ? x.teamB : x.teamA;
+    return `<div class="row between line"><span>${ok ? '✅' : '❌'} ${fmtD(x.date).slice(0, 5)}${par.length ? ` · c/ ${par.map(pshort).join(', ')}` : ''}<br><span class="small muted">vs ${opp.map(pshort).join(' / ')}</span></span><b>${myScore(x, inA)}</b></div>`;
+  }).join('')}</div>`;
+  return h;
+}
+
+function vBolinhas() {
+  const cs = Object.values(S.compras).sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+  const last = cs[0];
+  let h = `<div class="card" style="text-align:center">${last
+    ? `<div class="muted small">Última compra de bolinhas</div><div class="big">${daysSince(last.date)} dias</div><div class="small muted">${fmtD(last.date)}${last.by ? ` · ${pshort(last.by)}` : ''}${last.qty ? ` · ${last.qty} tubo(s)` : ''}</div>`
+    : '<div class="muted">Nenhuma compra registrada</div>'}<div class="sp2"></div><button class="btn" data-a="newCompra">🟡 Compramos bolinhas</button></div>`;
+  const y = String(new Date().getFullYear()), tot = {}, ano = {}; let since = 0;
+  const isos = Object.values(S.isoladas);
+  isos.forEach(x => { const q = +x.qty || 1; tot[x.playerId] = (tot[x.playerId] || 0) + q; if (x.date.startsWith(y)) ano[x.playerId] = (ano[x.playerId] || 0) + q; if (last && x.date >= last.date) since += q; });
+  const ids = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
+  h += `<div class="card"><div class="row between"><h3 style="margin:0">🚀 Isoladores</h3><button class="btn sm sec" data-a="newIso">+ Isolada</button></div>
+    ${last ? `<p class="small muted">Desde a última compra: ${since} bolinha(s) isolada(s)</p>` : ''}
+    ${ids.length ? `<table class="rank"><tr><th class="name">Jogador</th><th>${y}</th><th>Total</th></tr>${ids.map(id => `<tr><td class="name">${pn(id)}</td><td>${ano[id] || 0}</td><td class="pts">${tot[id]}</td></tr>`).join('')}</table>` : '<div class="empty">Ninguém isolou ainda. Por enquanto. 👀</div>'}</div>`;
+  const recent = isos.sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 8);
+  if (recent.length) h += `<div class="card"><h3>Últimas isoladas</h3>${recent.map(x => `<div class="row between line"><span>${fmtD(x.date)} · ${pn(x.playerId)} · ${x.qty || 1}</span><button class="btn ghost sm" data-a="delIso" data-id="${x.id}">🗑️</button></div>`).join('')}</div>`;
+  if (cs.length) h += `<div class="card"><h3>Histórico de compras</h3>${cs.map(c => `<div class="row between line"><span>${fmtD(c.date)}${c.qty ? ` · ${c.qty} tubo(s)` : ''}${c.price ? ` · R$ ${esc(c.price)}` : ''}${c.by ? `<br><span class="small muted">${pshort(c.by)}</span>` : ''}</span><button class="btn ghost sm" data-a="delCompra" data-id="${c.id}">🗑️</button></div>`).join('')}</div>`;
+  return h;
+}
+
+function vMais() {
+  const m = me(), g = S.group, { win, loss } = settings();
+  const ps = Object.values(S.players).sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || a.name.localeCompare(b.name, 'pt'));
+  const fmt = t => t ? new Date(t).toLocaleDateString('pt-BR') : 'nunca';
+  return `<div class="card"><h3>Quem é você neste celular</h3><div class="row between"><span>${m && P(m) ? pn(m) : '<span class="muted">Não escolhido</span>'}</span><button class="btn sm sec" data-a="pickMe">Trocar</button></div></div>
+  <div class="card"><div class="row between"><h3 style="margin:0">Jogadores</h3><button class="btn sm" data-a="newPlayer">+ Jogador</button></div>
+    ${ps.length ? ps.map(p => `<div class="row between line"><span style="${p.archived ? 'opacity:.5' : ''}">${p.emoji || '🎾'} ${esc(p.name)}${p.archived ? ' (inativo)' : ''}</span><button class="btn ghost sm" data-a="editPlayer" data-id="${p.id}">Editar</button></div>`).join('') : '<p class="muted">Cadastre todo mundo do grupo.</p>'}</div>
+  <div class="card"><h3>Grupo</h3>
+    <button class="btn sec block" data-a="invite">🔗 Compartilhar link de convite</button>
+    <p class="small muted">Quem abrir o link entra direto, sem digitar a senha. Mande só para o grupo.</p>
+    <button class="btn sec block" data-a="points">Pontuação: vitória ${win} · derrota ${loss}</button></div>
+  <div class="card"><h3>💾 Backup</h3>
+    <p class="small">Último backup manual: <b>${fmt(g.lastBackupAt)}</b><br>Último backup automático: <b>${fmt(g.lastAutoBackupAt)}</b></p>
+    <button class="btn block" data-a="backup">Baixar backup</button><div class="sp"></div>
+    <button class="btn sec block" data-a="restore">Restaurar backup</button>
+    <p class="small muted">Restaurar só adiciona/atualiza registros, nunca apaga.</p></div>
+  <div class="card"><h3>📜 Histórico</h3><p class="small muted" style="margin-top:0">Quem criou, mudou ou apagou o quê.</p><button class="btn sec block" data-a="openLog">Ver histórico</button></div>
+  <div class="card"><h3>❓ Ajuda</h3>${!isStandalone() ? '<button class="btn sec block" data-a="install">📲 Instalar o app</button><div class="sp"></div>' : ''}<button class="btn sec block" data-a="tourReset">Mostrar os convites de tutorial de novo</button><p class="small muted">Em qualquer tela, o botão <b>?</b> no topo mostra o tutorial dela.</p></div>
+  <div class="card"><button class="btn sec block" data-a="switchGroup">Trocar / entrar em outro grupo</button><div class="sp"></div>
+    <button class="btn danger block" data-a="leaveGroup">Sair do grupo neste celular</button>
+    <p class="small muted">Sair não apaga nada, só desconecta este aparelho.</p></div>`;
+}
+
+
+// ---------- sequências, medalhas, evolução ----------
+function streaks() {
+  const ms = Object.values(S.matches).sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+  const cur = {}, best = {};
+  ms.forEach(m => ['A', 'B'].forEach(side => (side === 'A' ? m.teamA : m.teamB).forEach(id => {
+    if (m.winner === side) { cur[id] = (cur[id] || 0) + 1; best[id] = Math.max(best[id] || 0, cur[id]); } else cur[id] = 0;
+  })));
+  return { cur, best };
+}
+const fire = (id, st) => (st.cur[id] || 0) >= 3 ? ` <span style="font-size:12px;white-space:nowrap" title="vitórias seguidas">🔥${st.cur[id]}</span>` : '';
+function medals(id) {
+  const all = Object.values(S.matches).filter(m => [...m.teamA, ...m.teamB].includes(id));
+  const v = all.filter(m => (m.teamA.includes(id) ? 'A' : 'B') === m.winner).length, j = all.length;
+  const best = streaks().best[id] || 0;
+  const days = Object.values(S.days).filter(d => (d.attendees || []).includes(id)).map(d => d.date);
+  const wk = d => { const t = parseD(d); t.setDate(t.getDate() - (t.getDay() + 6) % 7); return Math.round(t.getTime() / (7 * DAY)); };
+  let run = 0, bestRun = 0, prev = null;
+  [...new Set(days.map(wk))].sort((a, b) => a - b).forEach(w => { run = prev !== null && w === prev + 1 ? run + 1 : 1; bestRun = Math.max(bestRun, run); prev = w; });
+  const pneu = all.some(m => { const inA = m.teamA.includes(id); const six0 = (x, y) => x >= 6 && y === 0;
+    return m.format === 'sets' ? (m.sets || []).some(([x, y]) => inA ? six0(x, y) : six0(y, x)) : inA ? six0(m.scoreA, m.scoreB) : six0(m.scoreB, m.scoreA); });
+  const craque = Object.values(S.days).filter(d => voteState(d) === 'closed' && tally(d.date).res.craque.winners.includes(id)).length;
+  const iso = Object.values(S.isoladas).filter(x => x.playerId === id).reduce((s, x) => s + (+x.qty || 1), 0);
+  const compras = Object.values(S.compras).filter(c => c.by === id).length;
+  return [
+    ['🎉', 'Primeira vitória', v, 1], ['🥉', '10 vitórias', v, 10], ['🥈', '25 vitórias', v, 25], ['🥇', '50 vitórias', v, 50],
+    ['🎾', '10 partidas', j, 10], ['🏟️', '50 partidas', j, 50], ['🔥', '3 vitórias seguidas', best, 3], ['☄️', '5 vitórias seguidas', best, 5],
+    ['📅', 'Presente em 10 dias', days.length, 10], ['🗓️', '4 semanas seguidas', bestRun, 4], ['🍩', 'Pneu aplicado (6x0)', pneu ? 1 : 0, 1],
+    ['🏆', 'Craque do dia 3x', craque, 3], ['🚀', 'Isolou 10 bolinhas', iso, 10], ['🛒', 'Comprou bolinhas 3x', compras, 3],
+  ].map(([e, n, val, goal]) => ({ e, n, val: Math.min(val, goal), goal, ok: val >= goal }));
+}
+function evolution(id) {
+  return [...new Set(Object.values(S.matches).map(m => m.date.slice(0, 7)))].sort().slice(-12).map(ym => {
+    const rows = standings(d => d.startsWith(ym)), i = rows.findIndex(r => r.id === id);
+    return { ym, pos: i >= 0 ? i + 1 : null, of: rows.length };
+  });
+}
+function evoSvg(pts) {
+  const W = 320, H = 160, pl = 26, pr = 14, pt = 16, pb = 26;
+  const max = Math.max(2, ...pts.map(p => p.of));
+  const x = i => pl + (pts.length === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (pts.length - 1));
+  const y = pos => pt + (pos - 1) * (H - pt - pb) / (max - 1);
+  let d = '', on = false;
+  pts.forEach((p, i) => { if (p.pos == null) { on = false; return; } d += `${on ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.pos).toFixed(1)} `; on = true; });
+  const ticks = max <= 8 ? [...Array(max).keys()].map(k => k + 1) : [1, Math.ceil(max / 2), max];
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Posição no ranking mês a mês">
+    ${ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" stroke="#e8e4d9" stroke-width="1"/><text x="${pl - 6}" y="${y(t) + 3.5}" font-size="10" text-anchor="end" fill="#8a968f">${t}º</text>`).join('')}
+    <path d="${d}" fill="none" stroke="#1f5f4a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p, i) => p.pos == null ? '' : `<circle cx="${x(i)}" cy="${y(p.pos)}" r="4.5" fill="${p.pos === 1 ? '#e0a82e' : '#1f5f4a'}" stroke="#fff" stroke-width="1.5"/>`).join('')}
+    ${pts.map((p, i) => `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#8a968f">${MONTHS[+p.ym.slice(5) - 1].slice(0, 3)}</text>`).join('')}
+  </svg><p class="small muted" style="margin:4px 0 0">Mais alto = melhor colocação. Dourado = 1º lugar.</p>`;
+}
+
+// ---------- confronto direto ----------
+function rivalries() {
+  const t = {};
+  Object.values(S.matches).forEach(m => m.teamA.forEach(a => m.teamB.forEach(b => {
+    const [x, y] = [a, b].sort(), k = x + '|' + y; t[k] ||= { a: x, b: y, n: 0 }; t[k].n++;
+  })));
+  return Object.values(t).filter(r => P(r.a) && P(r.b)).sort((p, q) => q.n - p.n);
+}
+function headToHead(a, b) {
+  const r = { vs: [], wa: 0, wb: 0, ga: 0, gb: 0, tog: 0, togW: 0 };
+  Object.values(S.matches).sort((p, q) => q.date.localeCompare(p.date) || (q.createdAt || 0) - (p.createdAt || 0)).forEach(m => {
+    const sa = m.teamA.includes(a) ? 'A' : m.teamB.includes(a) ? 'B' : null, sb = m.teamA.includes(b) ? 'A' : m.teamB.includes(b) ? 'B' : null;
+    if (!sa || !sb) return;
+    if (sa === sb) { r.tog++; if (m.winner === sa) r.togW++; return; }
+    r.vs.push(m); const [g1, g2] = matchGames(m);
+    if (sa === 'A') { r.ga += g1; r.gb += g2; } else { r.ga += g2; r.gb += g1; }
+    m.winner === sa ? r.wa++ : r.wb++;
+  });
+  return r;
+}
+function vRivais() {
+  const ps = activePlayers();
+  if (ps.length < 2) return meBanner() + '<div class="card empty">Cadastre pelo menos 2 jogadores.</div>';
+  const m = me();
+  const a = S.rA && P(S.rA) ? S.rA : (m && P(m) ? m : ps[0].id);
+  const fav = rivalries().find(r => r.a === a || r.b === a);
+  const b = S.rB && P(S.rB) && S.rB !== a ? S.rB : fav ? (fav.a === a ? fav.b : fav.a) : ps.find(p => p.id !== a).id;
+  const opt = (sel, side) => `<select data-c="rSel" data-side="${side}">${ps.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${p.emoji || '🎾'} ${esc(p.name)}</option>`).join('')}</select>`;
+  const r = headToHead(a, b), tot = r.wa + r.wb;
+  let h = `<div class="row" style="margin-bottom:10px"><div style="flex:1">${opt(a, 'A')}</div><b class="muted">vs</b><div style="flex:1">${opt(b, 'B')}</div></div>`;
+  h += `<div class="card h2h"><div class="vsbig"><div style="flex:1"><div style="font-size:34px">${P(a).emoji || '🎾'}</div><div class="small">${esc(P(a).name)}</div></div>
+    <div class="n team-a">${r.wa}</div><div class="muted">x</div><div class="n team-b">${r.wb}</div>
+    <div style="flex:1"><div style="font-size:34px">${P(b).emoji || '🎾'}</div><div class="small">${esc(P(b).name)}</div></div></div>
+    ${tot ? `<div class="vsbar"><div style="width:${r.wa / tot * 100}%;background:var(--court)"></div><div style="flex:1;background:var(--clay)"></div></div>
+    <div class="row between small muted"><span>${Math.round(r.wa / tot * 100)}%</span><span>${tot} confronto${tot > 1 ? 's' : ''}</span><span>${Math.round(r.wb / tot * 100)}%</span></div>
+    <div class="row between line"><span>Games</span><b>${r.ga} x ${r.gb}</b></div>` : '<p class="muted small" style="text-align:center">Ainda não jogaram um contra o outro.</p>'}
+    <div class="row between line"><span>🤝 Jogando juntos</span><b>${r.tog ? `${r.togW}V ${r.tog - r.togW}D` : '—'}</b></div></div>`;
+  if (r.vs.length) h += `<div class="card"><h3>Últimos confrontos</h3>${r.vs.slice(0, 6).map(x => {
+    const inA = x.teamA.includes(a), ok = x.winner === (inA ? 'A' : 'B');
+    return `<div class="row between line"><span>${ok ? '🟢' : '🟠'} ${fmtD(x.date).slice(0, 5)} · ${(inA ? x.teamA : x.teamB).map(pshort).join('/')} <span class="muted">vs</span> ${(inA ? x.teamB : x.teamA).map(pshort).join('/')}</span><b>${myScore(x, inA)}</b></div>`;
+  }).join('')}</div>`;
+  const top = rivalries().slice(0, 5);
+  if (top.length) h += `<div class="card rivlist"><h3>Maiores rivalidades</h3>${top.map(t => { const hh = headToHead(t.a, t.b);
+    return `<div class="row between line" data-a="rPair" data-x="${t.a}" data-y="${t.b}" style="cursor:pointer"><span>${pn(t.a)} <span class="muted">vs</span> ${pn(t.b)}</span><b>${hh.wa} x ${hh.wb}</b></div>`; }).join('')}</div>`;
+  return h;
+}
+
+// ---------- próximo jogo ----------
+function nextCard() {
+  const n = S.group.next, m = me();
+  if (!n) return `<button class="btn sec block nextbtn" data-a="nextEdit" style="margin-bottom:10px">📅 Marcar próximo jogo</button>`;
+  const r = n.rsvp || {}, ps = activePlayers();
+  const list = k => ps.filter(p => r[p.id] === k).map(p => esc(p.name));
+  const yes = list('sim'), maybe = list('talvez'), no = list('nao'), none = ps.filter(p => !r[p.id]).map(p => esc(p.name));
+  return `<div class="card nextcard" style="border:1.5px solid var(--clay)">
+    <div class="row between"><div><h3 style="margin:0 0 2px;color:var(--clay)">📅 Próximo jogo</h3><h2 style="margin:0">${wd(n.date)}, ${fmtD(n.date).slice(0, 5)}${n.time ? ` · ${esc(n.time)}` : ''}</h2>${n.place ? `<div class="small muted">📍 ${esc(n.place)}</div>` : ''}</div><button class="btn ghost sm" data-a="nextEdit">✏️</button></div>
+    ${m && P(m) ? `<div class="seg" style="margin:10px 0">${[['sim', '✅ Vou'], ['talvez', '🤔 Talvez'], ['nao', '❌ Não']].map(([k, l]) => `<button class="${r[m] === k ? 'on' : ''}" data-a="rsvp" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
+    <div class="small">✅ <b>${yes.length}</b> ${yes.join(', ') || '—'}</div>
+    ${maybe.length ? `<div class="small muted">🤔 ${maybe.join(', ')}</div>` : ''}
+    ${no.length ? `<div class="small muted">❌ ${no.join(', ')}</div>` : ''}
+    ${none.length ? `<div class="small muted">⏳ Sem resposta: ${none.join(', ')}</div>` : ''}
+    <div class="row wrap" style="margin-top:10px">
+      ${n.date <= today() ? `<button class="btn sm" data-a="nextStart">▶️ Começar o dia com os confirmados</button>` : ''}
+      <button class="btn sm sec" data-a="nextShare">📲 Chamar a galera</button>
+      <button class="btn sm ghost" data-a="nextClear">Cancelar</button>
+    </div></div>`;
+}
+function nextModal() {
+  const n = S.group.next || {}; M = { kind: 'next' };
+  openModal(`${head('📅 Próximo jogo')}
+    <label>Data</label><input id="ndate" type="date" value="${n.date || today()}">
+    <label>Horário (opcional)</label><input id="ntime" type="time" value="${esc(n.time || '')}">
+    <label>Local (opcional)</label><input id="nplace" value="${esc(n.place || '')}" placeholder="Ex: Quadra do clube" maxlength="60">
+    <div class="sp2"></div><button class="btn block" data-a="nextSave">Salvar</button>`);
+}
+
+// ---------- compartilhar ----------
+const appLink = () => location.origin + location.pathname;
+function dayText(date) {
+  const d = S.days[date], ms = dayMatches(date), att = d?.attendees || [];
+  const wins = {}; ms.forEach(m => (m.winner === 'A' ? m.teamA : m.teamB).forEach(id => wins[id] = (wins[id] || 0) + 1));
+  const topN = Math.max(0, ...Object.values(wins)), tops = Object.keys(wins).filter(k => wins[k] === topN);
+  const iso = {}; Object.values(S.isoladas).filter(x => x.date === date).forEach(x => iso[x.playerId] = (iso[x.playerId] || 0) + (+x.qty || 1));
+  const L = [`🎾 *${APP_NAME}* · ${wd(date)} ${fmtD(date).slice(0, 5)}`, `👥 ${att.map(pshort).join(', ')}`, ''];
+  ms.forEach(m => { const a = m.teamA.map(pshort).join('/'), b = m.teamB.map(pshort).join('/'); L.push(`${m.winner === 'A' ? '*' + a + '*' : a} ${scoreText(m)} ${m.winner === 'B' ? '*' + b + '*' : b}`); });
+  if (topN && tops.length <= 2) L.push('', `⭐ Destaque: ${tops.map(pshort).join(' e ')} (${topN} vitória${topN > 1 ? 's' : ''})`);
+  if (Object.keys(iso).length) L.push(`🚀 Isoladas: ${Object.entries(iso).map(([k, q]) => `${pshort(k)} ${q}`).join(', ')}`);
+  const vs = voteState(d);
+  if (vs === 'closed') { const { res, n } = tally(date); if (n) { L.push('', '🏅 *Prêmios*'); CATS.forEach(c => { if (res[c.id].winners.length) L.push(`${c.e} ${catName(c)}: ${res[c.id].winners.map(pshort).join(' & ')}`); }); } }
+  else if (vs === 'open') L.push('', `🗳️ Votação aberta! Vota lá: ${appLink()}`);
+  return L.join('\n');
+}
+function nextText() {
+  const n = S.group.next, r = n.rsvp || {}, yes = activePlayers().filter(p => r[p.id] === 'sim').map(p => p.name);
+  return [`🎾 *Próximo jogo* · ${wd(n.date)} ${fmtD(n.date).slice(0, 5)}${n.time ? ' às ' + n.time : ''}`, n.place ? `📍 ${n.place}` : '', `✅ Confirmados (${yes.length}): ${yes.join(', ') || 'ninguém ainda'}`, '', `Confirma no app: ${appLink()}`].filter(x => x !== '').join('\n');
+}
+function shareModal(title, text) {
+  M = { kind: 'share', text };
+  openModal(`${head(title)}
+    <textarea id="shareText">${esc(text)}</textarea>
+    <div class="sp"></div>
+    <a class="btn block" style="background:#1f9d55;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Abrir no WhatsApp</a>
+    <div class="sp"></div><button class="btn sec block" data-a="copyShare">Copiar texto</button>`);
+}
+
+// ---------- custos ----------
+const money = v => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const parseMoney = s => { if (s == null) return null; s = String(s).trim().replace(/[R$\s]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = parseFloat(s); return isNaN(n) || n <= 0 ? null : Math.round(n * 100) / 100; };
+function balances() {
+  const b = {}, add = (id, v) => { if (id) b[id] = (b[id] || 0) + v; };
+  Object.values(S.gastos).forEach(g => {
+    if (g.kind === 'pagamento') { add(g.from, g.valor); add(g.to, -g.valor); return; }
+    const sp = g.split || []; if (!sp.length) return;
+    add(g.paidBy, g.valor); sp.forEach(id => add(id, -g.valor / sp.length));
+  });
+  return b;
+}
+function settlements(b) {
+  const deb = Object.entries(b).filter(([, v]) => v < -0.009).map(([id, v]) => ({ id, v: -v })).sort((x, y) => y.v - x.v);
+  const cred = Object.entries(b).filter(([, v]) => v > 0.009).map(([id, v]) => ({ id, v })).sort((x, y) => y.v - x.v);
+  const out = []; let i = 0, j = 0;
+  while (i < deb.length && j < cred.length) {
+    const x = Math.min(deb[i].v, cred[j].v); out.push({ from: deb[i].id, to: cred[j].id, v: Math.round(x * 100) / 100 });
+    deb[i].v -= x; cred[j].v -= x; if (deb[i].v < 0.009) i++; if (cred[j].v < 0.009) j++;
+  }
+  return out;
+}
+function vCustos() {
+  const b = balances(), st = settlements(b), m = me();
+  const gs = Object.values(S.gastos).sort((x, y) => y.date.localeCompare(x.date) || (y.createdAt || 0) - (x.createdAt || 0));
+  let h = meBanner() + `<div class="row" style="margin-bottom:12px"><button class="btn" style="flex:1" data-a="gastoNew">+ Lançar gasto</button><button class="btn sec" style="flex:1" data-a="pagNew">💸 Pagamento</button></div>`;
+  if (!gs.length) return h + '<div class="card empty">Nenhum gasto ainda. Lance a quadra, as bolinhas ou qualquer coisa que a galera divide.</div>';
+  const ids = Object.keys(b).filter(id => P(id)).sort((x, y) => b[y] - b[x]);
+  h += `<div class="card saldos"><h3>Saldos</h3>${ids.map(id => { const v = b[id];
+    return `<div class="bal"><span>${pn(id)}${id === m ? ' <span class="small muted">(você)</span>' : ''}</span><span class="v ${v > 0.009 ? 'pos-v' : v < -0.009 ? 'neg-v' : 'muted'}">${Math.abs(v) < 0.01 ? 'quite ✓' : v > 0 ? 'recebe ' + money(v) : 'deve ' + money(-v)}</span></div>`; }).join('')}</div>`;
+  h += `<div class="card acerto"><h3>Como acertar</h3>${st.length ? st.map(x => `<div class="row between line"><span>${pshort(x.from)} → ${pshort(x.to)} <b>${money(x.v)}</b></span><button class="btn sm sec" data-a="settle" data-f="${x.from}" data-t="${x.to}" data-v="${x.v}">Pago ✓</button></div>`).join('') : '<p class="muted small">Tudo certo, ninguém deve nada. 🎉</p>'}
+    <p class="small muted">O app calcula o menor número de transferências. Ao tocar em "Pago", o pagamento é registrado.</p></div>`;
+  h += `<div class="card"><h3>Lançamentos</h3>${gs.slice(0, 30).map(g => g.kind === 'pagamento'
+    ? `<div class="row between line"><span>💸 ${fmtD(g.date).slice(0, 5)} · ${pshort(g.from)} pagou ${pshort(g.to)}<br><span class="small muted">${money(g.valor)}</span></span><button class="btn ghost sm" data-a="gastoDel" data-id="${g.id}">🗑️</button></div>`
+    : `<div class="row between line"><span>🧾 ${fmtD(g.date).slice(0, 5)} · ${esc(g.desc || 'Gasto')} · <b>${money(g.valor)}</b><br><span class="small muted">pago por ${pshort(g.paidBy)} · dividido por ${(g.split || []).length} (${money(g.valor / Math.max(1, (g.split || []).length))} cada)</span></span><button class="btn ghost sm" data-a="gastoDel" data-id="${g.id}">🗑️</button></div>`).join('')}</div>`;
+  return h;
+}
+function gastoModal() {
+  const lastDay = Object.values(S.days).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const def = lastDay?.attendees?.length ? lastDay.attendees : activePlayers().map(p => p.id);
+  M = { kind: 'gasto', split: new Set(def), desc: 'Quadra', lastDay: lastDay?.attendees || [] };
+  const m = me();
+  openModal(`${head('🧾 Lançar gasto')}
+    <label>O que foi?</label><div class="chips" style="margin-bottom:8px">${['Quadra', 'Bolinhas', 'Cerveja', 'Outro'].map(x => `<button class="chip ${x === 'Quadra' ? 'on' : ''}" data-a="gDesc" data-v="${x}">${x}</button>`).join('')}</div>
+    <input id="gdesc" value="Quadra" maxlength="40">
+    <div class="row"><div style="flex:1"><label>Valor (R$)</label><input id="gval" inputmode="decimal" placeholder="Ex: 160,00"></div><div style="flex:1"><label>Data</label><input id="gdate" type="date" value="${lastDay?.date || today()}"></div></div>
+    <label>Quem pagou?</label><select id="gby">${activePlayers().map(p => `<option value="${p.id}" ${p.id === m ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+    <label>Dividir entre <span id="gcount">(${M.split.size})</span></label>
+    <div class="row" style="margin-bottom:6px"><button class="btn ghost sm" data-a="gAll">Todos</button>${M.lastDay.length ? `<button class="btn ghost sm" data-a="gLast">Quem foi no último dia</button>` : ''}</div>
+    <div class="chips">${activePlayers().map(p => `<button class="chip gsp ${M.split.has(p.id) ? 'on' : ''}" data-a="gSplit" data-id="${p.id}">${pn(p.id)}</button>`).join('')}</div>
+    <div class="sp2"></div><button class="btn block" data-a="gastoSave">Salvar</button>`);
+}
+function pagModal(from, to, v) {
+  const m = me(); M = { kind: 'pag' };
+  const sel = (id, def) => `<select id="${id}">${activePlayers().map(p => `<option value="${p.id}" ${p.id === def ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>`;
+  openModal(`${head('💸 Registrar pagamento')}
+    <label>Quem pagou</label>${sel('pfrom', from || m)}
+    <label>Para quem</label>${sel('pto', to)}
+    <label>Valor (R$)</label><input id="pval" inputmode="decimal" value="${v ? String(v).replace('.', ',') : ''}">
+    <div class="sp2"></div><button class="btn block" data-a="pagSave">Salvar</button>`);
+}
+const refreshSplit = () => { $$('#modal .gsp').forEach(b => b.classList.toggle('on', M.split.has(b.dataset.id))); $('#gcount').textContent = `(${M.split.size})`; };
+
+
+// ---------- histórico e desfazer ----------
+const stripId = o => { if (!o) return null; const { id, ...r } = o; return r; };
+const teamTxt = t => (t || []).map(pshort).join('/');
+const matchLabel = m => `${teamTxt(m.teamA)} ${scoreText(m)} ${teamTxt(m.teamB)}`;
+function logEv(text) {
+  save(setDoc(cref('log', uid()), { at: Date.now(), who: me() || null, text }));
+}
+let U = null;
+function showUndo(label, fn) {
+  if (U) clearTimeout(U.t);
+  U = { fn };
+  const el = $('#undo');
+  el.innerHTML = `<span>🗑️ ${esc(label)}</span><button data-a="undo">Desfazer</button>`;
+  el.classList.add('show');
+  U.t = setTimeout(hideUndo, 7000);
+}
+function hideUndo() { $('#undo').classList.remove('show'); if (U) clearTimeout(U.t); U = null; }
+function removeWithUndo(items, label) {
+  const snap = items.map(([c, id]) => [c, id, stripId(S[c][id])]).filter(x => x[2]);
+  if (!snap.length) return;
+  const b = writeBatch(db); snap.forEach(([c, id]) => b.delete(cref(c, id))); save(b.commit());
+  logEv(`apagou ${label}`);
+  showUndo(`${label[0].toUpperCase() + label.slice(1)} apagado`, () => {
+    const b2 = writeBatch(db); snap.forEach(([c, id, d]) => b2.set(cref(c, id), d)); save(b2.commit());
+    logEv(`desfez a exclusão: ${label}`);
+  });
+}
+function logModal() {
+  M = { kind: 'log' };
+  const rows = Object.values(S.log).sort((a, b) => b.at - a.at).slice(0, 200);
+  let last = '', html = '';
+  rows.forEach(r => {
+    const d = new Date(r.at), day = `${WD[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+    if (day !== last) { html += `<div class="logday">${day}</div>`; last = day; }
+    html += `<div class="logrow"><span class="tm">${pad(d.getHours())}:${pad(d.getMinutes())}</span><span><b>${r.who && P(r.who) ? pn(r.who) : 'Alguém'}</b> ${esc(r.text)}</span></div>`;
+  });
+  openModal(`${head('📜 Histórico')}
+    <p class="small muted">Tudo o que foi criado, mudado ou apagado. O nome é o que cada um escolheu em "Quem é você" no próprio celular.</p>
+    ${html || '<div class="empty">Nada registrado ainda.</div>'}`);
+}
+
+// ---------- instalar como app ----------
+let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (S.gid) render(); });
+addEventListener('appinstalled', () => { installEvt = null; toast('App instalado! 🎾'); if (S.gid) render(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+function installModal() {
+  M = { kind: 'install' };
+  const ios = isIOS();
+  openModal(`${head('📲 Instalar o app')}
+    <p>Fica com ícone na tela inicial e abre em tela cheia, como um app normal.</p>
+    ${ios ? `<ol style="padding-left:20px;line-height:1.7"><li>Abra este link no <b>Safari</b></li><li>Toque em <b>Compartilhar</b> (o quadrado com a seta ⬆️)</li><li>Escolha <b>Adicionar à Tela de Início</b></li></ol>`
+      : `<ol style="padding-left:20px;line-height:1.7"><li>Abra este link no <b>Chrome</b></li><li>Toque no menu <b>⋮</b> (canto de cima)</li><li>Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b></li></ol>`}`);
+}
+
+// ---------- modais ----------
+const head = t => `<div class="head"><h2 style="margin:0">${t}</h2><button class="btn ghost" data-a="close">✕</button></div>`;
+function openModal(html) {
+  const el = $('#modal'), prev = el.querySelector('.sheet');
+  const st = (!el.classList.contains('hidden') && prev) ? prev.scrollTop : 0;
+  el.innerHTML = `<div class="sheet">${html}</div>`; el.classList.remove('hidden');
+  el.querySelector('.sheet').scrollTop = st;
+}
+function closeModal() { $('#modal').classList.add('hidden'); $('#modal').innerHTML = ''; M = null; }
+
+function dayModal(date) {
+  const ex = date ? S.days[date] : null;
+  M = { kind: 'day', date: date || today(), att: new Set(ex?.attendees || []), isNew: !ex };
+  const pool = [...new Set([...activePlayers().map(p => p.id), ...M.att])];
+  openModal(`${head(ex ? 'Presença' : 'Novo dia de jogo')}
+    ${ex ? `<p><b>${wd(date)}, ${fmtD(date)}</b></p>` : `<label>Data</label><input id="dd" type="date" value="${M.date}">`}
+    <label>Quem foi jogar?</label>
+    <div class="chips">${pool.map(id => `<button class="chip ${M.att.has(id) ? 'on' : ''}" data-a="attT" data-id="${id}">${pn(id)}</button>`).join('')}</div>
+    ${!pool.length ? '<p class="muted">Cadastre os jogadores na aba Mais.</p>' : ''}
+    <div class="small muted" style="margin-top:6px" id="attCount">${M.att.size} selecionado(s)</div>
+    <div class="sp2"></div><button class="btn block" data-a="saveDay">Salvar</button>
+    ${ex ? '<div class="sp"></div><button class="btn danger block" data-a="delDay">Excluir dia (e tudo dele)</button>' : ''}`);
+}
+
+function matchModal(date, ex, prefill) {
+  const att = S.days[date]?.attendees?.length ? S.days[date].attendees : activePlayers().map(p => p.id);
+  M = ex
+    ? { kind: 'match', id: ex.id, date: ex.date, type: ex.type, format: ex.format, A: [...ex.teamA], B: [...ex.teamB], scoreA: ex.scoreA ?? '', scoreB: ex.scoreB ?? '', sets: (ex.sets || []).map(s => [...s]) }
+    : { kind: 'match', id: null, date, type: prefill ? (prefill.A.length === 2 ? 'duplas' : 'simples') : (att.length >= 4 ? 'duplas' : 'simples'), format: 'games', A: prefill?.A || [], B: prefill?.B || [], scoreA: '', scoreB: '', sets: [['', ''], ['', '']] };
+  if (!M.sets.length) M.sets = [['', ''], ['', '']];
+  M.pool = [...new Set([...att, ...M.A, ...M.B])];
+  renderMatchModal();
+}
+function syncMatch() {
+  if (M?.kind !== 'match') return;
+  const a = $('#sa'), b = $('#sb');
+  if (a) { M.scoreA = a.value; M.scoreB = b.value; }
+  if (M.format === 'sets') M.sets = $$('#modal .setrow').map(r => [r.querySelector('.x').value, r.querySelector('.y').value]);
+}
+function renderMatchModal() {
+  const need = M.type === 'duplas' ? 2 : 1;
+  const side = id => M.A.includes(id) ? 'a' : M.B.includes(id) ? 'b' : '';
+  const allIds = activePlayers().map(p => p.id);
+  const canExpand = allIds.some(id => !M.pool.includes(id));
+  openModal(`${head((M.id ? 'Editar partida' : 'Nova partida') + ' · ' + fmtD(M.date).slice(0, 5))}
+    <div class="seg">${[['duplas', 'Duplas'], ['simples', 'Simples']].map(([k, l]) => `<button class="${M.type === k ? 'on' : ''}" data-a="mset" data-k="type" data-v="${k}">${l}</button>`).join('')}</div>
+    <label>Toque para montar: 1º toque = <span class="team-a">Time A</span> · 2º = <span class="team-b">Time B</span> · 3º = tira</label>
+    <div class="chips">${M.pool.map(id => `<button class="chip ${side(id)}" data-a="mside" data-id="${id}">${pn(id)}</button>`).join('')}</div>
+    ${canExpand ? '<button class="btn ghost sm" data-a="mall">+ mostrar todos os jogadores</button>' : ''}
+    <div class="small" style="margin-top:6px"><span class="team-a"><b>A:</b> ${M.A.map(pshort).join(' / ') || '—'}</span> &nbsp;·&nbsp; <span class="team-b"><b>B:</b> ${M.B.map(pshort).join(' / ') || '—'}</span></div>
+    <label>Contagem</label>
+    <div class="seg">${[['games', 'Games'], ['sets', 'Sets']].map(([k, l]) => `<button class="${M.format === k ? 'on' : ''}" data-a="mset" data-k="format" data-v="${k}">${l}</button>`).join('')}</div>
+    ${M.format === 'games'
+      ? `<div class="row" style="margin-top:4px"><div style="flex:1"><label class="team-a">Games Time A</label><input id="sa" type="number" inputmode="numeric" min="0" value="${esc(M.scoreA)}"></div><div style="flex:1"><label class="team-b">Games Time B</label><input id="sb" type="number" inputmode="numeric" min="0" value="${esc(M.scoreB)}"></div></div>`
+      : `<div style="margin-top:10px">${M.sets.map((s, i) => `<div class="setrow"><span class="small muted" style="width:46px">Set ${i + 1}</span><input class="x" type="number" inputmode="numeric" min="0" placeholder="A" value="${esc(s[0])}"><span>x</span><input class="y" type="number" inputmode="numeric" min="0" placeholder="B" value="${esc(s[1])}">${M.sets.length > 1 ? `<button class="btn ghost sm" data-a="delSet" data-i="${i}">✕</button>` : ''}</div>`).join('')}<button class="btn sec sm" data-a="addSet">+ Set</button></div>`}
+    <div class="sp2"></div><button class="btn block" data-a="saveMatch">Salvar partida</button>
+    ${M.id ? '<div class="sp"></div><button class="btn danger block" data-a="delMatch">Excluir partida</button>' : ''}`);
+}
+
+function playerStrength() {
+  const st = {}; standings(() => true).forEach(r => st[r.id] = (r.v + 1) / (r.j + 2));
+  return id => st[id] ?? 0.5;
+}
+function drawModal(date) {
+  const att = S.days[date]?.attendees || [];
+  if (att.length < 2) return toast('Marque quem foi (✏️ Presença) primeiro');
+  const mode = LS.get('tenis.drawMode', 'equilibrado');
+  const cnt = {}, partner = {}; att.forEach(id => cnt[id] = 0);
+  dayMatches(date).forEach(m => {
+    [...m.teamA, ...m.teamB].forEach(id => cnt[id] = (cnt[id] || 0) + 1);
+    [m.teamA, m.teamB].forEach(t => { if (t.length === 2) { const k = [...t].sort().join('|'); partner[k] = (partner[k] || 0) + 1; } });
+  });
+  const n = att.length >= 4 ? 4 : 2;
+  const chosen = shuffle(att).sort((a, b) => cnt[a] - cnt[b]).slice(0, n);
+  const str = playerStrength();
+  let A, B;
+  if (n === 2) { const c = shuffle(chosen); A = [c[0]]; B = [c[1]]; }
+  else if (mode === 'equilibrado') {
+    const [s1, s2, s3, s4] = shuffle(chosen).sort((a, b) => str(b) - str(a));
+    A = [s1, s4]; B = [s2, s3];
+  } else {
+    const [p, q, r, s] = chosen;
+    const k = t => partner[[...t].sort().join('|')] || 0;
+    const opts = shuffle([[[p, q], [r, s]], [[p, r], [q, s]], [[p, s], [q, r]]]).sort((x, y) => (k(x[0]) + k(x[1])) - (k(y[0]) + k(y[1])));
+    [A, B] = opts[0];
+  }
+  const out = att.filter(id => !chosen.includes(id));
+  const pct = id => `${pn(id)}${mode === 'equilibrado' ? ` <span class="muted small">${Math.round(str(id) * 100)}%</span>` : ''}`;
+  const avg = t => Math.round(t.reduce((s, id) => s + str(id), 0) / t.length * 100);
+  M = { kind: 'draw', date, A, B };
+  openModal(`${head('🎲 Sorteio')}
+    <div class="seg" style="margin-bottom:10px">${[['equilibrado', '⚖️ Equilibrado'], ['aleatorio', '🎲 Aleatório']].map(([k, l]) => `<button class="${mode === k ? 'on' : ''}" data-a="drawMode" data-m="${k}" data-d="${date}">${l}</button>`).join('')}</div>
+    <div class="card"><div class="team-a"><b>Time A</b>${mode === 'equilibrado' ? ` <span class="small muted">força ${avg(A)}%</span>` : ''}</div><div style="font-size:17px;margin:4px 0">${A.map(pct).join(' + ')}</div>
+    <div class="muted" style="text-align:center">vs</div>
+    <div class="team-b"><b>Time B</b>${mode === 'equilibrado' ? ` <span class="small muted">força ${avg(B)}%</span>` : ''}</div><div style="font-size:17px;margin-top:4px">${B.map(pct).join(' + ')}</div></div>
+    ${out.length ? `<p class="small">Ficam de fora: <b>${out.map(pshort).join(', ')}</b></p>` : ''}
+    <p class="small muted">${mode === 'equilibrado'
+      ? 'Junta quem mais ganha com quem menos ganha (pelo % de vitórias no histórico), para a partida ficar parelha. Prioriza quem jogou menos hoje.'
+      : 'Duplas por sorteio, evitando repetir dupla no mesmo dia. Prioriza quem jogou menos hoje.'}</p>
+    <button class="btn block" data-a="useDraw">Usar essas duplas</button><div class="sp"></div>
+    <button class="btn sec block" data-a="draw" data-d="${date}">Sortear de novo</button>`);
+}
+
+function isoModal(date) {
+  const pool = S.days[date]?.attendees?.length ? S.days[date].attendees : activePlayers().map(p => p.id);
+  M = { kind: 'iso', date: date || null, pid: null, qty: 1 };
+  openModal(`${head('🚀 Quem isolou?')}
+    ${date ? `<p class="small muted">${wd(date)}, ${fmtD(date)}</p>` : `<label>Data</label><input id="isoDate" type="date" value="${today()}">`}
+    <div class="chips" style="margin-top:8px">${pool.map(id => `<button class="chip" data-a="isoPick" data-id="${id}">${pn(id)}</button>`).join('')}</div>
+    <label>Quantas bolinhas?</label>
+    <div class="stepper"><button data-a="isoStep" data-d="-1">−</button><b id="isoQty" style="font-size:22px;min-width:30px;text-align:center">1</b><button data-a="isoStep" data-d="1">+</button></div>
+    <div class="sp2"></div><button class="btn block" data-a="saveIso">Registrar</button>`);
+}
+
+function voteModal(date) {
+  const m = me();
+  if (!m || !P(m)) return pickMeModal(() => voteModal(date));
+  const d = S.days[date], att = d?.attendees || [];
+  if (voteState(d) !== 'open') return resultsModal(date);
+  if (!att.includes(m)) return toast('Só quem jogou nesse dia vota');
+  const ex = S.votes[`${date}_${m}`];
+  M = { kind: 'vote', date, picks: { ...(ex?.picks || {}) } };
+  const cands = att.filter(id => id !== m);
+  const sec = serious => CATS.filter(c => !!c.s === serious).map(c => `<div class="cat"><div style="font-weight:600;margin-bottom:6px">${c.e} ${c.n}</div><div class="chips">${cands.map(id => `<button class="chip ${M.picks[c.id] === id ? 'on' : ''}" data-a="votePick" data-cat="${c.id}" data-id="${id}">${pn(id)}</button>`).join('')}</div></div>`).join('');
+  const left = Math.max(0, d.vote.closesAt - Date.now());
+  openModal(`${head('🗳️ Votação · ' + fmtD(date).slice(0, 5))}
+    <p class="small muted">Votando como ${pn(m)} · fecha em ${Math.floor(left / 3600000)}h${pad(Math.floor(left % 3600000 / 60000))} · resultado só aparece quando fechar · não vale votar em si mesmo 😉</p>
+    <h3 style="margin-top:14px">Sérias</h3>${sec(true)}
+    <h3 style="margin-top:14px">Zoeira</h3>${sec(false)}
+    <div class="sp2"></div><button class="btn block" data-a="saveVote">${ex ? 'Atualizar voto' : 'Enviar voto'}</button><div class="sp"></div>
+    <button class="btn sec block" data-a="closeVote" data-d="${date}">Encerrar votação agora</button>`);
+}
+function resultsModal(date) {
+  const { res, n } = tally(date);
+  M = { kind: 'results' };
+  openModal(`${head('🏅 Resultado · ' + fmtD(date).slice(0, 5))}
+    <p class="small muted">${n} voto(s)</p>
+    ${n ? CATS.map(c => { const r = res[c.id]; return `<div class="cat row between"><span>${c.e} ${c.n}</span><b style="text-align:right">${r.winners.length ? r.winners.map(pshort).join(' & ') + ` <span class="muted small">(${r.max})</span>` : '<span class="muted">—</span>'}</b></div>`; }).join('') : '<div class="empty">Ninguém votou 😅</div>'}
+    <div class="sp2"></div><button class="btn block" data-a="dayShare" data-d="${date}">📲 Compartilhar resumo do dia</button>`);
+}
+
+function pickMeModal(after) {
+  const ps = activePlayers();
+  if (!ps.length) { go('mais'); return toast('Cadastre os jogadores primeiro'); }
+  M = { kind: 'me', after };
+  openModal(`${head('Quem é você?')}<p class="small muted">Fica salvo só neste celular.</p>
+    <div class="chips">${ps.map(p => `<button class="chip ${me() === p.id ? 'on' : ''}" data-a="setMe" data-id="${p.id}">${pn(p.id)}</button>`).join('')}</div>`);
+}
+
+function playerModal(id) {
+  const p = id ? S.players[id] : null;
+  M = { kind: 'player', id, emoji: p?.emoji || EMOJIS[Math.floor(Math.random() * EMOJIS.length)] };
+  const used = id && (Object.values(S.matches).some(m => [...(m.teamA || []), ...(m.teamB || [])].includes(id)) || Object.values(S.isoladas).some(x => x.playerId === id));
+  openModal(`${head(p ? 'Editar jogador' : 'Novo jogador')}
+    <label>Nome</label><input id="pname" value="${esc(p?.name || '')}" maxlength="24" autocomplete="off">
+    <label>Emoji</label><div class="chips">${EMOJIS.map(e => `<button class="chip ${M.emoji === e ? 'on' : ''}" data-a="emo" data-e="${e}" style="font-size:20px;padding:4px 9px">${e}</button>`).join('')}</div>
+    <div class="sp2"></div><button class="btn block" data-a="savePlayer">Salvar</button>
+    ${p ? `<div class="sp"></div><button class="btn sec block" data-a="archivePlayer">${p.archived ? 'Reativar' : 'Marcar como inativo'}</button>` : ''}
+    ${p && !used ? '<div class="sp"></div><button class="btn danger block" data-a="delPlayer">Excluir</button>' : ''}`);
+  if (!p) setTimeout(() => $('#pname')?.focus(), 60);
+}
+
+function compraModal() {
+  M = { kind: 'compra' };
+  const m = me();
+  openModal(`${head('🟡 Compramos bolinhas')}
+    <label>Data</label><input id="cdate" type="date" value="${today()}">
+    <label>Quantos tubos? (opcional)</label><input id="cqty" type="number" inputmode="numeric" min="1">
+    <label>Quem comprou? (opcional)</label><select id="cby"><option value="">—</option>${activePlayers().map(p => `<option value="${p.id}" ${p.id === m ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+    <label>Valor em R$ (opcional)</label><input id="cprice" inputmode="decimal" placeholder="Ex: 89,90">
+    <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink)"><input id="csplit" type="checkbox" checked style="width:auto"> Lançar em Custos e dividir entre todos os jogadores ativos</label>
+    <div class="sp2"></div><button class="btn block" data-a="saveCompra">Salvar</button>`);
+}
+
+function pointsModal() {
+  const { win, loss } = settings(); M = { kind: 'points' };
+  openModal(`${head('Pontuação')}
+    <div class="row"><div style="flex:1"><label>Vitória</label><input id="pw" type="number" inputmode="numeric" value="${win}"></div><div style="flex:1"><label>Derrota</label><input id="pl" type="number" inputmode="numeric" value="${loss}"></div></div>
+    <p class="small muted">Vale para cada jogador da dupla. Mudar aqui recalcula todo o histórico.</p>
+    <button class="btn block" data-a="savePoints">Salvar</button>`);
+}
+
+// ---------- backup ----------
+function buildBackup() {
+  const o = { app: 'placar-tenis', version: 1, kind: 'manual', exportedAt: new Date().toISOString(), gid: S.gid, group: S.group };
+  COLS.forEach(c => o[c] = Object.values(S[c]));
+  return o;
+}
+async function doBackup() {
+  const name = `backup-tenis-${today()}.json`;
+  const file = new File([JSON.stringify(buildBackup(), null, 1)], name, { type: 'application/json' });
+  const mark = () => save(updateDoc(gref(), { lastBackupAt: Date.now() }));
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); mark(); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  mark(); toast('Backup baixado');
+}
+$('#restoreFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f || !S.gid) return;
+  try {
+    const data = JSON.parse(await f.text());
+    let entry = data;
+    if (data.groups) {
+      entry = data.groups[S.gid];
+      if (!entry) {
+        const keys = Object.keys(data.groups);
+        if (keys.length === 1 && confirm('Esse backup é de outro grupo. Importar mesmo assim para este grupo?')) entry = data.groups[keys[0]];
+        else return toast('Este grupo não está nesse backup');
+      }
+    }
+    if (!COLS.some(c => Array.isArray(entry[c]))) return toast('Arquivo inválido');
+    const ops = []; COLS.forEach(c => (entry[c] || []).forEach(({ id, ...rest }) => { if (id) ops.push([c, id, rest]); }));
+    if (!confirm(`Restaurar ${ops.length} registros? Registros com o mesmo ID serão substituídos; nada será apagado.`)) return;
+    for (let i = 0; i < ops.length; i += 400) {
+      const b = writeBatch(db); ops.slice(i, i + 400).forEach(([c, id, r]) => b.set(cref(c, id), r)); await b.commit();
+    }
+    if (entry.group?.settings) await updateDoc(gref(), { settings: entry.group.settings });
+    logEv(`restaurou um backup (${ops.length} registros)`);
+    toast('Backup restaurado!');
+  } catch (err) { console.error(err); toast('Não consegui ler o arquivo'); }
+});
+
+
+// ---------- tutorial ----------
+const TOURS = {
+  home: [
+    { t: 'Bem-vindo ao Tênis Galera! 🎾', d: 'Aqui a galera registra os jogos, acompanha o ranking e vota nos destaques de cada dia. Vou te mostrar rapidinho como funciona. Dá para pular quando quiser.' },
+    { sel: '[data-t=mais]', t: 'Comece por aqui', d: 'Em Mais você cadastra todo mundo do grupo, diz quem é você neste celular e compartilha o link de convite.' },
+    { sel: '[data-t=jogos]', t: 'Dia de jogo', d: 'Em Jogos você cria o dia, marca quem foi, sorteia as duplas e registra os placares.' },
+    { sel: '[data-t=ranking]', t: 'Ranking', d: 'A classificação do mês, do ano e geral. Vitória vale 3 pontos e derrota vale 1.' },
+    { sel: '[data-t=votos]', t: 'Votação', d: 'Quando o dia é encerrado, abre a votação: craque do dia, melhor saque… e os prêmios de zoeira.' },
+    { sel: '[data-t=rivais]', t: 'Confronto', d: 'Escolha dois jogadores e veja quem ganha de quem, quantos games cada um fez e como vão jogando juntos.' },
+    { sel: '[data-t=custos]', t: 'Custos', d: 'Lance quadra, bolinhas e o que mais dividirem. O app mostra quem deve quanto e para quem.' },
+    { sel: '[data-t=bolinhas]', t: 'Bolinhas', d: 'Registre quando compraram bolinhas e quem anda isolando demais.' },
+    { sel: '[data-t=painel]', t: 'Seu painel', d: 'Suas estatísticas: vitórias, parceiros, rivais, melhores colocações e prêmios.' },
+  ],
+  jogos: [
+    { sel: '.nextbtn, .nextcard', t: 'Próximo jogo', d: 'Marque data, hora e local. Cada um responde se vai, e no dia você cria o jogo já com os confirmados.' },
+    { sel: '[data-a=newDay]', t: 'Criar o dia', d: 'Toque aqui no dia do jogo para criar e marcar quem foi jogar.' },
+    { sel: '.scrollx', t: 'Filtro por mês', d: 'Escolha o mês para ver só os jogos dele.' },
+    { sel: '[data-a=toggleDay]', t: 'Abrir e fechar', d: 'Toque no dia para ver ou esconder os detalhes. Dias encerrados ficam fechados.' },
+    { sel: '[data-a=draw]', t: 'Sortear duplas', d: 'Equilibrado junta quem mais ganha com quem menos ganha. Aleatório é sorteio puro. Quem jogou menos no dia tem prioridade.' },
+    { sel: '[data-a=newMatch]', t: 'Registrar partida', d: 'Monte os times tocando nos nomes e coloque o placar em games ou sets.' },
+    { sel: '[data-a=newIso]', t: 'Isolou? 🚀', d: 'Alguém mandou a bolinha para fora da quadra? Registra aqui. Fica tudo no ranking dos isoladores.' },
+    { sel: '[data-a=closeDay]', t: 'Encerrar o dia', d: 'No fim, alguém que jogou encerra o dia. Aí partidas e presença travam e abre a votação por 24h.' },
+  ],
+  ranking: [
+    { sel: '#main .seg', t: 'Período', d: 'Troque entre mês, ano ou geral. As setas mudam o mês ou o ano.' },
+    { sel: '.rank', t: 'Classificação', d: 'Pts = pontos, J = jogos, V = vitórias. Empate em pontos: vale o maior % de vitórias e depois o saldo de games.' },
+  ],
+  painel: [
+    { sel: '.pchips', t: 'De quem é o painel', d: 'Você aparece primeiro. Toque num amigo para ver os números dele.' },
+    { sel: '#main .seg', t: 'Período', d: 'Veja seus números do mês, do ano ou de todo o histórico.' },
+    { sel: '.pstats', t: 'Seus números', d: 'Vitórias, derrotas e aproveitamento. O 🔥 aparece com 3 ou mais vitórias seguidas.' },
+    { sel: '.medals h3', t: 'Medalhas', d: 'Conquistas que você vai desbloqueando: 10 vitórias, pneu aplicado, 4 semanas seguidas… As apagadas mostram quanto falta.' },
+    { sel: '.evo', t: 'Evolução', d: 'Sua posição no ranking mês a mês.' },
+  ],
+  votos: [
+    { sel: '#main [data-a=vote]', t: 'Votar', d: 'Escolha um nome em cada categoria. O resultado só aparece quando a votação fecha.' },
+    { sel: '[data-a=hall]', t: 'Hall da fama', d: 'Veja os prêmios do ano ou de sempre.' },
+    { sel: '.fame .cat', t: 'A fama de cada um', d: 'A categoria séria e a de zoeira em que cada um mais recebeu votos.' },
+  ],
+  rivais: [
+    { sel: '#main select', t: 'Escolha os dois', d: 'Selecione os jogadores para comparar. Começa com você e seu adversário mais frequente.' },
+    { sel: '.h2h', t: 'Placar do confronto', d: 'Vitórias de cada um quando jogaram em lados opostos, games e o desempenho quando jogaram juntos.' },
+    { sel: '.rivlist .line', t: 'Maiores rivalidades', d: 'Os duelos mais frequentes do grupo. Toque em um para ver os detalhes.' },
+  ],
+  custos: [
+    { sel: '[data-a=gastoNew]', t: 'Lançar gasto', d: 'Quem pagou, quanto e entre quem dividir. Dá para pegar só quem foi no último dia.' },
+    { sel: '.saldos .bal', t: 'Saldos', d: 'Quem tem a receber e quem deve.' },
+    { sel: '.acerto .line', t: 'Como acertar', d: 'O app calcula o jeito mais simples de acertar as contas. Depois de pagar, toque em "Pago".' },
+  ],
+  bolinhas: [
+    { sel: '[data-a=newCompra]', t: 'Compra de bolinhas', d: 'Registre quando compraram. O contador mostra há quantos dias foi a última compra.' },
+    { sel: '#main [data-a=newIso]', t: 'Isoladores', d: 'O ranking de quem mais mandou bolinha embora.' },
+  ],
+  mais: [
+    { sel: '[data-a=pickMe]', t: 'Quem é você', d: 'Escolha seu nome. Fica salvo neste celular e serve para votar e encerrar o dia.' },
+    { sel: '[data-a=newPlayer]', t: 'Jogadores', d: 'Cadastre todo mundo do grupo, com um emoji para cada um.' },
+    { sel: '[data-a=invite]', t: 'Convidar', d: 'Manda o link no grupo do WhatsApp. Quem abrir entra direto.' },
+    { sel: '[data-a=backup]', t: 'Backup', d: 'Baixe uma cópia de tudo de vez em quando. Também tem backup automático toda semana.' },
+  ],
+};
+let T = null;
+const visibleEl = sel => { const el = document.querySelector(sel); return el && el.offsetParent !== null ? el : null; };
+function maybeTour() {
+  if (T || !S.gid || !S.loaded || M) return;
+  if (!TOURS[S.tab] || LS.get('tenis.tour.' + S.tab, false)) return hideAsk();
+  showAsk(S.tab);
+}
+function showAsk(name) {
+  const el = $('#ask');
+  if (el.classList.contains('show') && el.dataset.t === name) return;
+  const n = TOURS[name].filter(x => x.sel).length;
+  el.dataset.t = name;
+  el.innerHTML = `<div><b>${name === 'home' ? 'Primeira vez aqui? 👋' : 'Primeira vez nesta tela?'}</b><div class="small muted">Quer ver o tutorial agora? (${n} passos rápidos)</div></div>
+    <div class="row" style="flex:none"><button class="btn sm ghost" data-a="askNo">Agora não</button><button class="btn sm" data-a="askYes">Ver</button></div>`;
+  el.classList.add('show');
+}
+function hideAsk() { $('#ask').classList.remove('show'); }
+function startTour(name) {
+  hideAsk(); if (T) tourEnd(false);
+  if (!TOURS[name]) return;
+  T = { name, steps: TOURS[name], i: -1 };
+  tourNext();
+}
+function tourNext() {
+  if (!T) return;
+  T.i++;
+  while (T.i < T.steps.length && T.steps[T.i].sel && !visibleEl(T.steps[T.i].sel)) T.i++;
+  if (T.i >= T.steps.length) return tourEnd(true);
+  drawTour(true);
+}
+function safeTop() {
+  let p = $('#safeprobe');
+  if (!p) { p = document.createElement('div'); p.id = 'safeprobe'; p.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none'; document.body.appendChild(p); }
+  return p.offsetHeight;
+}
+function drawTour(scroll) {
+  if (!T) return;
+  const st = T.steps[T.i], el = st.sel ? visibleEl(st.sel) : null;
+  if (st.sel && !el) return tourNext();
+  let box = $('#tour');
+  if (!box) { box = document.createElement('div'); box.id = 'tour'; document.body.appendChild(box); }
+  const H = innerHeight, top0 = safeTop() + 12, headH = document.body.classList.contains('home') ? 0 : ($('#top')?.offsetHeight || 0);
+  if (el && scroll) {
+    const r0 = el.getBoundingClientRect();
+    // item pequeno: centraliza; item grande: encosta o topo dele logo abaixo do cabeçalho
+    if (r0.height < H * 0.4) el.scrollIntoView({ block: 'center' });
+    else scrollBy(0, r0.top - Math.max(top0, headH) - 10);
+  }
+  const avail = T.steps.map((s, i) => i).filter(i => !T.steps[i].sel || visibleEl(T.steps[i].sel));
+  const idx = avail.indexOf(T.i), last = idx === avail.length - 1, numbered = avail.filter(i => T.steps[i].sel);
+  box.innerHTML = `<div class="blocker"></div><div class="hole ${el ? '' : 'none'}"></div>
+    <div class="tip" style="visibility:hidden;top:0"><div class="row between"><span class="step">${st.sel ? `Passo ${numbered.indexOf(T.i) + 1} de ${numbered.length}` : 'Tutorial'}</span><span class="dots">${avail.map((_, k) => `<i class="${k === idx ? 'on' : ''}"></i>`).join('')}</span></div>
+    <h4>${st.t}</h4><p>${st.d}</p>
+    <div class="row between"><button class="btn ghost sm" data-a="tourSkip">Fechar</button><button class="btn sm" data-a="tourNext">${last ? 'Entendi! 👍' : st.sel ? 'Próximo ›' : 'Começar ›'}</button></div></div>`;
+  const tip = box.querySelector('.tip'), hole = box.querySelector('.hole'), th = tip.offsetHeight, gap = 14, bottomMax = H - 12;
+  let tipTop;
+  if (!el) {
+    Object.assign(hole.style, { left: '50%', top: '50%', width: '0', height: '0' });
+    tipTop = Math.max(top0, (H - th) / 2);
+  } else {
+    const r = el.getBoundingClientRect(), p = 6;
+    const rt = Math.max(r.top - p, top0 - 6), rb = Math.min(r.bottom + p, H - 6);
+    Object.assign(hole.style, { left: `${r.left - p}px`, top: `${rt}px`, width: `${r.width + 2 * p}px`, height: `${Math.max(0, rb - rt)}px` });
+    if (rb + gap + th <= bottomMax) tipTop = rb + gap;            // cabe embaixo
+    else if (rt - gap - th >= top0) tipTop = rt - gap - th;       // cabe em cima
+    else tipTop = bottomMax - th;                                 // não cabe: fica no rodapé, por cima
+  }
+  tip.style.top = `${Math.max(top0, Math.min(tipTop, bottomMax - th))}px`;
+  tip.style.visibility = '';
+}
+function tourEnd(mark) { if (T && mark) LS.set('tenis.tour.' + T.name, true); T = null; $('#tour')?.remove(); }
+addEventListener('resize', () => T && drawTour(false));
+
+// ---------- ações ----------
+function go(t) {
+  closeModal(); S.tab = t;
+  try { history.pushState({ t }, '', '#' + t); S.pushed = true; } catch { S.pushed = false; }
+  render(); window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', e => {
+  if (!S.gid) return;
+  const t = e.state?.t;
+  S.tab = TABS.some(x => x[0] === t) ? t : 'home'; S.pushed = S.tab !== 'home';
+  closeModal(); render(); window.scrollTo(0, 0);
+});
+
+const A = {
+  close: () => closeModal(),
+  tab: d => go(d.t),
+  undo: () => { if (!U) return; const f = U.fn; hideUndo(); f(); toast('Restaurado ✓'); },
+  openLog: () => logModal(),
+  install: async () => {
+    if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; render(); return; }
+    installModal();
+  },
+  tourNext: () => tourNext(),
+  tourSkip: () => tourEnd(true),
+  tourReset: () => { Object.keys(TOURS).forEach(k => LS.del('tenis.tour.' + k)); go('home'); toast('Os convites de tutorial vão aparecer de novo'); },
+  help: () => { closeModal(); startTour(S.tab); },
+  askYes: () => startTour(S.tab),
+  askNo: () => {
+    LS.set('tenis.tour.' + S.tab, true); hideAsk();
+    const b = $('.help'); if (b) { b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
+    toast('Quando quiser, toque no ? lá em cima');
+  },
+  home: () => { if (S.pushed) { try { history.back(); return; } catch {} } S.pushed = false; S.tab = 'home'; closeModal(); render(); window.scrollTo(0, 0); },
+  jmonth: d => { S.jm = d.m; render(); },
+  toggleDay: d => { S.dayToggle.has(d.d) ? S.dayToggle.delete(d.d) : S.dayToggle.add(d.d); render(); },
+  pmode: d => { S.pmode = d.m; render(); },
+  pstep: d => { const k = +d.d; if (S.pmode === 'mes') { S.pm += k; if (S.pm < 1) { S.pm = 12; S.py--; } if (S.pm > 12) { S.pm = 1; S.py++; } } else S.py += k; render(); },
+  hall: d => { S.hall = d.m; render(); },
+
+  // grupos
+  pickGroup: d => openGroup(d.gid),
+  switchGroup: () => closeGroup(),
+  leaveGroup: () => { if (!confirm('Desconectar este celular do grupo?')) return; forgetGroup(S.gid); closeGroup(); },
+  async join() {
+    const n = $('#jn').value, p = $('#jp').value;
+    if (!n.trim() || !p) return toast('Preencha nome e senha');
+    try { const gid = await groupKey(n, p); const s = await getDoc(doc(db, 'groups', gid)); if (!s.exists()) return toast('Nome ou senha incorretos'); openGroup(gid); }
+    catch (e) { console.error(e); toast('Erro ao conectar'); }
+  },
+  async create() {
+    const n = $('#cn').value.trim(), p = $('#cp').value, p2 = $('#cp2').value;
+    if (!n || !p) return toast('Preencha nome e senha');
+    if (p.length < 4) return toast('Senha com pelo menos 4 caracteres');
+    if (p !== p2) return toast('As senhas não batem');
+    try {
+      const gid = await groupKey(n, p); const s = await getDoc(doc(db, 'groups', gid));
+      if (s.exists()) return toast('Esse grupo já existe. Use Entrar.');
+      await setDoc(doc(db, 'groups', gid), { name: n, createdAt: Date.now(), settings: { win: 3, loss: 1 } });
+      openGroup(gid); go('mais'); toast('Grupo criado! Cadastre os jogadores');
+    } catch (e) { console.error(e); toast('Erro ao criar grupo'); }
+  },
+  async invite() {
+    const url = `${location.origin}${location.pathname}#convite=${S.gid}`;
+    const text = `🎾 Entra no ${APP_NAME} ("${S.group.name}"): ${url}`;
+    if (navigator.share) { try { await navigator.share({ title: APP_NAME, text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); toast('Link copiado!'); } catch { prompt('Copie o link:', url); }
+  },
+
+  // dias
+  newDay: () => { if (!activePlayers().length) { go('mais'); return toast('Cadastre os jogadores primeiro'); } dayModal(); },
+  editDay: d => isLocked(d.d) ? toast('Dia encerrado') : dayModal(d.d),
+  closeDay: d => {
+    const day = S.days[d.d], m = me();
+    if (!m || !P(m)) return pickMeModal(() => A.closeDay(d));
+    if (!(day.attendees || []).includes(m)) return toast('Só quem jogou nesse dia pode encerrar');
+    if (!dayMatches(d.d).length) return toast('Registre pelo menos uma partida antes');
+    if (!confirm('Encerrar o dia? Depois não dá mais para mudar partidas, presença nem isoladas. A votação abre por 24h.')) return;
+    const t = Date.now(), vote = { openedAt: t, closesAt: t + DAY, closed: false };
+    save(updateDoc(cref('days', d.d), { closed: true, closedBy: m, closedAt: t, vote }));
+    S.days[d.d] = { ...day, closed: true, closedBy: m, closedAt: t, vote };
+    logEv(`encerrou o dia ${fmtD(d.d).slice(0, 5)}`);
+    toast('Dia encerrado. Votação aberta!');
+    voteModal(d.d);
+  },
+  attT: (d, el) => { M.att.has(d.id) ? M.att.delete(d.id) : M.att.add(d.id); el.classList.toggle('on'); $('#attCount').textContent = `${M.att.size} selecionado(s)`; },
+  saveDay() {
+    const date = M.isNew ? ($('#dd').value || today()) : M.date;
+    const ex = S.days[date];
+    if (ex?.closed) return toast('Esse dia já foi encerrado');
+    const att = M.isNew && ex ? [...new Set([...(ex.attendees || []), ...M.att])] : [...M.att];
+    save(setDoc(cref('days', date), ex ? { attendees: att } : { date, attendees: att, createdAt: Date.now(), vote: null }, { merge: true }));
+    logEv(ex ? `mudou a presença do dia ${fmtD(date).slice(0, 5)} (${att.length} jogadores)` : `criou o dia ${fmtD(date).slice(0, 5)} (${att.length} jogadores)`);
+    closeModal(); S.jm = date.slice(0, 7); render();
+  },
+  delDay() {
+    const date = M.date;
+    if (isLocked(date)) return toast('Dia encerrado');
+    if (!confirm(`Excluir o dia ${fmtD(date)} com todas as partidas, isoladas e votos?`)) return;
+    const items = [['days', date]];
+    ['matches', 'isoladas', 'votes'].forEach(c => Object.values(S[c]).filter(x => x.date === date).forEach(x => items.push([c, x.id])));
+    closeModal(); removeWithUndo(items, `dia ${fmtD(date).slice(0, 5)}`);
+  },
+
+  // partidas
+  newMatch: d => isLocked(d.d) ? toast('Dia encerrado') : matchModal(d.d),
+  editMatch: d => { const m = S.matches[d.id]; if (!m) return; if (isLocked(m.date)) return toast('Dia encerrado: não dá mais para editar'); matchModal(m.date, m); },
+  mset: d => {
+    syncMatch(); M[d.k] = d.v;
+    if (d.k === 'type') { const need = d.v === 'duplas' ? 2 : 1; M.A = M.A.slice(0, need); M.B = M.B.slice(0, need); }
+    renderMatchModal();
+  },
+  mall: () => { syncMatch(); M.pool = [...new Set([...M.pool, ...activePlayers().map(p => p.id)])]; renderMatchModal(); },
+  mside: d => {
+    syncMatch(); const id = d.id, need = M.type === 'duplas' ? 2 : 1;
+    if (M.A.includes(id)) { M.A = M.A.filter(x => x !== id); if (M.B.length < need) M.B.push(id); }
+    else if (M.B.includes(id)) M.B = M.B.filter(x => x !== id);
+    else if (M.A.length < need) M.A.push(id);
+    else if (M.B.length < need) M.B.push(id);
+    else return toast('Times completos. Toque num jogador para tirar');
+    renderMatchModal();
+  },
+  addSet: () => { syncMatch(); M.sets.push(['', '']); renderMatchModal(); },
+  delSet: d => { syncMatch(); M.sets.splice(+d.i, 1); renderMatchModal(); },
+  saveMatch() {
+    syncMatch(); const need = M.type === 'duplas' ? 2 : 1;
+    if (M.A.length !== need || M.B.length !== need) return toast(`Coloque ${need} jogador${need > 1 ? 'es' : ''} em cada time`);
+    const data = { date: M.date, type: M.type, format: M.format, teamA: M.A, teamB: M.B };
+    if (M.format === 'games') {
+      const a = parseInt(M.scoreA), b = parseInt(M.scoreB);
+      if (isNaN(a) || isNaN(b)) return toast('Preencha o placar');
+      if (a === b) return toast('Não pode terminar empatado');
+      Object.assign(data, { scoreA: a, scoreB: b, sets: [], winner: a > b ? 'A' : 'B' });
+    } else {
+      const sets = M.sets.filter(s => s[0] !== '' || s[1] !== '').map(s => [parseInt(s[0]) || 0, parseInt(s[1]) || 0]);
+      if (!sets.length) return toast('Preencha os sets');
+      let wa = 0, wb = 0; sets.forEach(([x, y]) => { if (x > y) wa++; else if (y > x) wb++; });
+      if (wa === wb) return toast('Sets empatados, confira o placar');
+      Object.assign(data, { sets, scoreA: wa, scoreB: wb, winner: wa > wb ? 'A' : 'B' });
+    }
+    const id = M.id || uid();
+    if (!M.id) { data.createdAt = Date.now(); data.by = me(); }
+    const day = S.days[M.date], players = [...M.A, ...M.B];
+    const att = [...new Set([...(day?.attendees || []), ...players])];
+    const b = writeBatch(db);
+    b.set(cref('matches', id), data, { merge: true });
+    if (!day) b.set(cref('days', M.date), { date: M.date, attendees: att, createdAt: Date.now(), vote: null });
+    else if (att.length !== (day.attendees || []).length) b.update(cref('days', M.date), { attendees: att });
+    save(b.commit());
+    logEv(`${M.id ? 'editou' : 'registrou'} a partida ${matchLabel(data)} (${fmtD(M.date).slice(0, 5)})`);
+    closeModal(); toast('Partida salva');
+  },
+  delMatch() { const m = S.matches[M.id]; closeModal(); removeWithUndo([['matches', m.id]], `partida ${matchLabel(m)}`); },
+  draw: d => isLocked(d.d) ? toast('Dia encerrado') : drawModal(d.d),
+  drawMode: d => { LS.set('tenis.drawMode', d.m); drawModal(d.d); },
+  useDraw: () => { const { date, A: a, B: b } = M; matchModal(date, null, { A: a, B: b }); },
+
+  // isoladas
+  newIso: d => { if (!activePlayers().length) return toast('Cadastre os jogadores primeiro'); if (d.d && isLocked(d.d)) return toast('Dia encerrado'); isoModal(d.d || null); },
+  isoPick: (d, el) => { M.pid = d.id; $$('#modal [data-a="isoPick"]').forEach(b => b.classList.toggle('on', b === el)); },
+  isoStep: d => { M.qty = Math.max(1, M.qty + +d.d); $('#isoQty').textContent = M.qty; },
+  saveIso() {
+    if (!M.pid) return toast('Escolha quem isolou');
+    const date = M.date || $('#isoDate').value || today();
+    if (isLocked(date)) return toast('Esse dia já foi encerrado');
+    save(setDoc(cref('isoladas', uid()), { date, playerId: M.pid, qty: M.qty, createdAt: Date.now() }));
+    logEv(`registrou ${M.qty} isolada(s) de ${pshort(M.pid)} (${fmtD(date).slice(0, 5)})`);
+    closeModal(); toast('🚀 Registrado. Vergonha!');
+  },
+  delIso: d => { const x = S.isoladas[d.id]; if (!x) return; if (isLocked(x.date)) return toast('Dia encerrado'); removeWithUndo([['isoladas', d.id]], `isolada de ${pshort(x.playerId)}`); },
+
+  // votação
+  painel: d => { S.painelId = d.id; render(); },
+  vote: d => voteModal(d.d),
+  votePick: d => {
+    if (M.picks[d.cat] === d.id) delete M.picks[d.cat]; else M.picks[d.cat] = d.id;
+    $$(`#modal [data-cat="${d.cat}"]`).forEach(b => b.classList.toggle('on', M.picks[d.cat] === b.dataset.id));
+  },
+  saveVote() {
+    if (!Object.keys(M.picks).length) return toast('Escolha pelo menos uma categoria');
+    const m = me();
+    const again = !!S.votes[`${M.date}_${m}`];
+    save(setDoc(cref('votes', `${M.date}_${m}`), { date: M.date, voter: m, picks: M.picks, at: Date.now() }));
+    logEv(`${again ? 'mudou o voto' : 'votou'} no dia ${fmtD(M.date).slice(0, 5)}`);
+    closeModal(); toast('Voto registrado!');
+  },
+  closeVote: d => { if (!confirm('Encerrar a votação para todo mundo?')) return; save(updateDoc(cref('days', d.d), { 'vote.closed': true })); logEv(`encerrou a votação do dia ${fmtD(d.d).slice(0, 5)}`); closeModal(); toast('Votação encerrada'); },
+  results: d => resultsModal(d.d),
+
+
+  // confronto
+  rSel: (d, el) => { S['r' + d.side] = el.value; if (d.side === 'A' && S.rB === el.value) S.rB = null; render(); },
+  rPair: d => { S.rA = d.x; S.rB = d.y; render(); window.scrollTo(0, 0); },
+  // próximo jogo
+  nextEdit: () => nextModal(),
+  nextSave() {
+    const date = $('#ndate').value; if (!date) return toast('Escolha a data');
+    const old = S.group.next;
+    const next = { date, time: $('#ntime').value || '', place: $('#nplace').value.trim(), rsvp: old && old.date === date ? (old.rsvp || {}) : {}, createdAt: Date.now() };
+    save(updateDoc(gref(), { next })); logEv(`marcou o próximo jogo para ${fmtD(date).slice(0, 5)}${next.time ? ' ' + next.time : ''}`); closeModal(); toast('Próximo jogo marcado');
+  },
+  rsvp: d => { const m = me(); if (!m) return pickMeModal(null); save(updateDoc(gref(), { [`next.rsvp.${m}`]: d.v })); logEv(`respondeu "${{ sim: 'vou', talvez: 'talvez', nao: 'não vou' }[d.v]}" para o próximo jogo`); },
+  nextClear: () => {
+    const old = S.group.next; save(updateDoc(gref(), { next: null })); logEv('cancelou o próximo jogo');
+    showUndo('Próximo jogo cancelado', () => { save(updateDoc(gref(), { next: old })); logEv('desfez o cancelamento do próximo jogo'); });
+  },
+  nextShare: () => shareModal('📲 Chamar a galera', nextText()),
+  nextStart() {
+    const n = S.group.next, r = n.rsvp || {};
+    const yes = activePlayers().filter(p => r[p.id] === 'sim').map(p => p.id);
+    const ex = S.days[n.date];
+    if (ex?.closed) return toast('Esse dia já foi encerrado');
+    const att = [...new Set([...(ex?.attendees || []), ...yes])];
+    const b = writeBatch(db);
+    b.set(cref('days', n.date), ex ? { attendees: att } : { date: n.date, attendees: att, createdAt: Date.now(), vote: null }, { merge: true });
+    b.update(gref(), { next: null });
+    save(b.commit()); logEv(`criou o dia ${fmtD(n.date).slice(0, 5)} com os confirmados`); S.jm = n.date.slice(0, 7); toast('Dia criado com os confirmados!');
+  },
+  // compartilhar
+  dayShare: d => shareModal('📲 Resumo do dia', dayText(d.d)),
+  async copyShare() { const t = $('#shareText').value; try { await navigator.clipboard.writeText(t); toast('Copiado!'); } catch { $('#shareText').select(); toast('Selecione e copie o texto'); } },
+  // custos
+  gastoNew: () => { if (!activePlayers().length) return toast('Cadastre os jogadores primeiro'); gastoModal(); },
+  gDesc: (d, el) => { $('#gdesc').value = d.v === 'Outro' ? '' : d.v; $$('#modal [data-a="gDesc"]').forEach(b => b.classList.toggle('on', b === el)); if (d.v === 'Outro') $('#gdesc').focus(); },
+  gSplit: d => { M.split.has(d.id) ? M.split.delete(d.id) : M.split.add(d.id); refreshSplit(); },
+  gAll: () => { M.split = new Set(activePlayers().map(p => p.id)); refreshSplit(); },
+  gLast: () => { M.split = new Set(M.lastDay); refreshSplit(); },
+  gastoSave() {
+    const valor = parseMoney($('#gval').value); if (!valor) return toast('Valor inválido');
+    if (!M.split.size) return toast('Escolha entre quem dividir');
+    const desc = $('#gdesc').value.trim() || 'Gasto';
+    save(setDoc(cref('gastos', uid()), { kind: 'gasto', date: $('#gdate').value || today(), desc, valor, paidBy: $('#gby').value, split: [...M.split], createdAt: Date.now() }));
+    logEv(`lançou o gasto "${desc}" de ${money(valor)}, pago por ${pshort($('#gby').value)}`);
+    closeModal(); toast('Gasto lançado');
+  },
+  pagNew: () => { if (activePlayers().length < 2) return toast('Cadastre os jogadores primeiro'); pagModal(); },
+  settle: d => pagModal(d.f, d.t, d.v),
+  pagSave() {
+    const from = $('#pfrom').value, to = $('#pto').value, valor = parseMoney($('#pval').value);
+    if (from === to) return toast('Escolha pessoas diferentes'); if (!valor) return toast('Valor inválido');
+    save(setDoc(cref('gastos', uid()), { kind: 'pagamento', date: today(), from, to, valor, createdAt: Date.now() }));
+    logEv(`registrou pagamento de ${pshort(from)} para ${pshort(to)}: ${money(valor)}`);
+    closeModal(); toast('Pagamento registrado');
+  },
+  gastoDel: d => { const g = S.gastos[d.id]; if (!g) return; removeWithUndo([['gastos', d.id]], g.kind === 'pagamento' ? `pagamento de ${money(g.valor)}` : `gasto "${g.desc}"`); },
+  // bolinhas
+  newCompra: () => compraModal(),
+  saveCompra() {
+    const date = $('#cdate').value || today(), qty = parseInt($('#cqty').value) || null, by = $('#cby').value || null, price = $('#cprice').value.trim() || null;
+    save(setDoc(cref('compras', uid()), { date, qty, by, price, createdAt: Date.now() }));
+    const val = parseMoney(price);
+    if ($('#csplit')?.checked && val && by) save(setDoc(cref('gastos', uid()), { kind: 'gasto', date, desc: 'Bolinhas', valor: val, paidBy: by, split: activePlayers().map(p => p.id), createdAt: Date.now() }));
+    logEv(`registrou compra de bolinhas (${fmtD(date).slice(0, 5)}${price ? ', R$ ' + price : ''})`);
+    closeModal(); toast(val && by && $('#csplit')?.checked !== false ? 'Compra registrada e lançada em Custos' : 'Compra registrada');
+  },
+  delCompra: d => { const c = S.compras[d.id]; if (c) removeWithUndo([['compras', d.id]], `compra de bolinhas de ${fmtD(c.date).slice(0, 5)}`); },
+
+  // jogadores
+  newPlayer: () => playerModal(null),
+  editPlayer: d => playerModal(d.id),
+  emo: (d, el) => { M.emoji = d.e; $$('#modal [data-a="emo"]').forEach(b => b.classList.toggle('on', b === el)); },
+  savePlayer() {
+    const name = $('#pname').value.trim(); if (!name) return toast('Digite o nome');
+    if (Object.values(S.players).some(p => p.id !== M.id && norm(p.name) === norm(name))) return toast('Já existe alguém com esse nome');
+    const id = M.id || uid(), ex = S.players[id];
+    save(setDoc(cref('players', id), { name, emoji: M.emoji, archived: ex?.archived || false, createdAt: ex?.createdAt || Date.now() }));
+    const first = !M.id && !me();
+    logEv(ex ? (ex.name !== name ? `renomeou ${ex.name} para ${name}` : `editou o jogador ${name}`) : `cadastrou o jogador ${name}`);
+    closeModal(); toast('Jogador salvo');
+    if (first && confirm(`Esse(a) é você, ${name}?`)) { LS.set('tenis.me.' + S.gid, id); render(); }
+  },
+  archivePlayer() { const p = S.players[M.id]; save(updateDoc(cref('players', M.id), { archived: !p.archived })); logEv(`${p.archived ? 'reativou' : 'marcou como inativo'} ${p.name}`); closeModal(); },
+  delPlayer() { const p = S.players[M.id]; closeModal(); removeWithUndo([['players', p.id]], `jogador ${p.name}`); },
+  pickMe: () => pickMeModal(null),
+  setMe: d => { LS.set('tenis.me.' + S.gid, d.id); const after = M?.after; closeModal(); render(); toast(`Oi, ${pshort(d.id)}!`); if (after) after(); },
+
+  // config / backup
+  points: () => pointsModal(),
+  savePoints() {
+    const w = parseInt($('#pw').value), l = parseInt($('#pl').value);
+    if (isNaN(w) || isNaN(l)) return toast('Valores inválidos');
+    save(updateDoc(gref(), { settings: { win: w, loss: l } })); logEv(`mudou a pontuação para vitória ${w} / derrota ${l}`); closeModal(); toast('Pontuação atualizada');
+  },
+  backup: () => doBackup(),
+  restore: () => { $('#restoreFile').value = ''; $('#restoreFile').click(); },
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el) { if (e.target.id === 'modal') closeModal(); return; }
+  const fn = A[el.dataset.a];
+  if (fn) { e.preventDefault(); fn(el.dataset, el); }
+});
+
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-c]');
+  if (el && A[el.dataset.c]) A[el.dataset.c](el.dataset, el);
+});
+
+// ---------- início ----------
+(function boot() {
+  if (!configured) return render();
+  const m = location.hash.match(/convite=([a-f0-9]{64})/);
+  if (m) { history.replaceState(null, '', location.pathname + location.search); return openGroup(m[1]); }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  const cur = LS.get('tenis.current', null);
+  cur ? openGroup(cur) : render();
+})();
+</script>
+</body>
+</html>

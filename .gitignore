@@ -1,0 +1,13 @@
+# prévia local gerada por tools/build_demo.py
+tools/demo.html
+
+# NUNCA subir a chave da conta de serviço do Firebase
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+
+# backups baixados pelo app
+backup-tenis-*.json
+
+.DS_Store
+Thumbs.db
