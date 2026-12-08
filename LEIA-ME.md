@@ -38,8 +38,8 @@ São 4 partes, todas grátis. Leva uns 20 minutos. É mais fácil fazer no compu
 
 1. Abra o link e clique em **Criar grupo**. Defina nome e senha.
    - Guarde bem: a senha não dá para recuperar nem trocar.
-2. Cadastre os jogadores na aba **Mais**.
-3. Em **Mais > Compartilhar link de convite**, mande o link no grupo do WhatsApp. Quem abrir entra direto.
+2. O app abre o seu cadastro (nome, emoji, tempo de tênis e nível).
+3. Em **Mais > Compartilhar link de convite**, mande o link no grupo do WhatsApp. Quem abrir entra direto e faz o próprio cadastro. Cada um só edita o próprio perfil.
 4. Para virar "app": na tela inicial do site tem o botão **📲 Instalar o app**. No Android ele instala direto pelo Chrome. No iPhone ele mostra o passo a passo do Safari (Compartilhar > Adicionar à Tela de Início).
 5. Para criar outro grupo (ex.: você + 1 amigo), toque em **Grupos > Criar grupo novo**.
 

@@ -662,8 +662,9 @@ function vMais() {
   const ps = Object.values(S.players).sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || a.name.localeCompare(b.name, 'pt'));
   const fmt = t => t ? new Date(t).toLocaleDateString('pt-BR') : 'nunca';
   return `<div class="card"><h3>Quem é você neste celular</h3><div class="row between"><span>${m && P(m) ? pn(m) : '<span class="muted">Não escolhido</span>'}</span><button class="btn sm sec" data-a="pickMe">Trocar</button></div></div>
-  <div class="card"><div class="row between"><h3 style="margin:0">Jogadores</h3><button class="btn sm" data-a="newPlayer">+ Jogador</button></div>
-    ${ps.length ? ps.map(p => `<div class="row between line"><span style="${p.archived ? 'opacity:.5' : ''}">${p.emoji || '🎾'} ${esc(p.name)}${p.archived ? ' (inativo)' : ''}</span><button class="btn ghost sm" data-a="editPlayer" data-id="${p.id}">Editar</button></div>`).join('') : '<p class="muted">Cadastre todo mundo do grupo.</p>'}</div>
+  <div class="card" id="jogadores"><h3>Jogadores</h3>
+    <p class="small muted" style="margin-top:0">Cada um se cadastra sozinho ao abrir o link de convite.</p>
+    ${ps.length ? ps.map(p => `<div class="row between line"><span style="${p.archived ? 'opacity:.5' : ''}">${p.emoji || '🎾'} ${esc(p.name)}${p.id === m ? ' (você)' : ''}${p.archived ? ' (inativo)' : ''}</span>${p.id === m ? `<button class="btn ghost sm" data-a="editPlayer" data-id="${p.id}">Editar</button>` : ''}</div>`).join('') : '<p class="muted">Ninguém cadastrado ainda.</p>'}</div>
   <div class="card"><h3>Grupo</h3>
     <button class="btn sec block" data-a="invite">🔗 Compartilhar link de convite</button>
     <p class="small muted">Quem abrir o link entra direto, sem digitar a senha. Mande só para o grupo.</p>
@@ -979,7 +980,7 @@ function dayModal(date) {
     ${ex ? `<p><b>${wd(date)}, ${fmtD(date)}</b></p>` : `<label>Data</label><input id="dd" type="date" value="${M.date}">`}
     <label>Quem foi jogar?</label>
     <div class="chips">${pool.map(id => `<button class="chip ${M.att.has(id) ? 'on' : ''}" data-a="attT" data-id="${id}">${pn(id)}</button>`).join('')}</div>
-    ${!pool.length ? '<p class="muted">Cadastre os jogadores na aba Mais.</p>' : ''}
+    ${!pool.length ? '<p class="muted">Ninguém cadastrado ainda. Mande o link de convite (em Mais).</p>' : ''}
     <div class="small muted" style="margin-top:6px" id="attCount">${M.att.size} selecionado(s)</div>
     <div class="sp2"></div><button class="btn block" data-a="saveDay">Salvar</button>
     ${ex ? '<div class="sp"></div><button class="btn danger block" data-a="delDay">Excluir dia (e tudo dele)</button>' : ''}`);
@@ -1275,7 +1276,7 @@ const TOURS = {
   ],
   mais: [
     { sel: '[data-a=pickMe]', t: 'Quem é você', d: 'Escolha seu nome. Fica salvo neste celular e serve para votar e encerrar o dia.' },
-    { sel: '[data-a=newPlayer]', t: 'Jogadores', d: 'Cadastre todo mundo do grupo, com um emoji para cada um.' },
+    { sel: '#jogadores', t: 'Jogadores', d: 'Quem está no grupo. Cada um se cadastra pelo link de convite e só edita o próprio perfil.' },
     { sel: '[data-a=invite]', t: 'Convidar', d: 'Manda o link no grupo do WhatsApp. Quem abrir entra direto.' },
     { sel: '[data-a=backup]', t: 'Backup', d: 'Baixe uma cópia de tudo de vez em quando. Também tem backup automático toda semana.' },
   ],
@@ -1411,7 +1412,7 @@ const A = {
       const gid = await groupKey(n, p); const s = await getDoc(doc(db, 'groups', gid));
       if (s.exists()) return toast('Esse grupo já existe. Use Entrar.');
       await setDoc(doc(db, 'groups', gid), { name: n, createdAt: Date.now(), settings: { win: 3, loss: 1 } });
-      openGroup(gid); go('mais'); toast('Grupo criado! Cadastre os jogadores');
+      openGroup(gid); toast('Grupo criado! Agora faça o seu cadastro');
     } catch (e) { console.error(e); toast('Erro ao criar grupo'); }
   },
   async invite() {
@@ -1422,7 +1423,7 @@ const A = {
   },
 
   // dias
-  newDay: () => { if (!activePlayers().length) { go('mais'); return toast('Cadastre os jogadores primeiro'); } dayModal(); },
+  newDay: () => { if (!activePlayers().length) { return welcomeModal(); } dayModal(); },
   editDay: d => isLocked(d.d) ? toast('Dia encerrado') : dayModal(d.d),
   closeDay: d => {
     const day = S.days[d.d], m = me();
@@ -1510,7 +1511,7 @@ const A = {
   useDraw: () => { const { date, A: a, B: b } = M; matchModal(date, null, { A: a, B: b }); },
 
   // isoladas
-  newIso: d => { if (!activePlayers().length) return toast('Cadastre os jogadores primeiro'); if (d.d && isLocked(d.d)) return toast('Dia encerrado'); isoModal(d.d || null); },
+  newIso: d => { if (!activePlayers().length) return toast('Ninguém cadastrado ainda. Mande o link de convite!'); if (d.d && isLocked(d.d)) return toast('Dia encerrado'); isoModal(d.d || null); },
   isoPick: (d, el) => { M.pid = d.id; $$('#modal [data-a="isoPick"]').forEach(b => b.classList.toggle('on', b === el)); },
   isoStep: d => { M.qty = Math.max(1, M.qty + +d.d); $('#isoQty').textContent = M.qty; },
   saveIso() {
@@ -1574,7 +1575,7 @@ const A = {
   dayShare: d => shareModal('📲 Resumo do dia', dayText(d.d)),
   async copyShare() { const t = $('#shareText').value; try { await navigator.clipboard.writeText(t); toast('Copiado!'); } catch { $('#shareText').select(); toast('Selecione e copie o texto'); } },
   // custos
-  gastoNew: () => { if (!activePlayers().length) return toast('Cadastre os jogadores primeiro'); gastoModal(); },
+  gastoNew: () => { if (!activePlayers().length) return toast('Ninguém cadastrado ainda. Mande o link de convite!'); gastoModal(); },
   gDesc: (d, el) => { $('#gdesc').value = d.v === 'Outro' ? '' : d.v; $$('#modal [data-a="gDesc"]').forEach(b => b.classList.toggle('on', b === el)); if (d.v === 'Outro') $('#gdesc').focus(); },
   gSplit: d => { M.split.has(d.id) ? M.split.delete(d.id) : M.split.add(d.id); refreshSplit(); },
   gAll: () => { M.split = new Set(activePlayers().map(p => p.id)); refreshSplit(); },
@@ -1587,7 +1588,7 @@ const A = {
     logEv(`lançou o gasto "${desc}" de ${money(valor)}, pago por ${pshort($('#gby').value)}`);
     closeModal(); toast('Gasto lançado');
   },
-  pagNew: () => { if (activePlayers().length < 2) return toast('Cadastre os jogadores primeiro'); pagModal(); },
+  pagNew: () => { if (activePlayers().length < 2) return toast('Precisa de pelo menos 2 cadastrados. Mande o link de convite!'); pagModal(); },
   settle: d => pagModal(d.f, d.t, d.v),
   pagSave() {
     const from = $('#pfrom').value, to = $('#pto').value, valor = parseMoney($('#pval').value);
@@ -1610,8 +1611,7 @@ const A = {
   delCompra: d => { const c = S.compras[d.id]; if (c) removeWithUndo([['compras', d.id]], `compra de bolinhas de ${fmtD(c.date).slice(0, 5)}`); },
 
   // jogadores
-  newPlayer: () => playerModal(null),
-  editPlayer: d => playerModal(d.id),
+  editPlayer: d => { if (d.id === me()) playerModal(d.id); },
   emo: (d, el) => { M.emoji = d.e; $$('#modal [data-a="emo"]').forEach(b => b.classList.toggle('on', b === el)); },
   savePlayer() {
     const name = $('#pname').value.trim(); if (!name) return toast('Digite o nome');
