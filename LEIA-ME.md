@@ -36,8 +36,10 @@ São 4 partes, todas grátis. Leva uns 20 minutos. É mais fácil fazer no compu
 
 ## 3. Primeiro uso
 
-1. Abra o link e clique em **Criar grupo**. Defina nome e senha.
-   - Guarde bem: a senha não dá para recuperar nem trocar.
+1. Abra o link e clique em **Criar grupo**. Defina nome, senha e um **PIN de ADM** (4 números).
+   - Quem cria o grupo é o **ADM**: só ele muda nome/senha do grupo, pontuação, edita ou inativa jogadores e pode passar o ADM para outra pessoa (em **Mais > Administração**).
+   - Para ser ADM em outro celular: **Mais > Sou o ADM** e digite o PIN.
+   - Guarde bem a senha e o PIN: não dá para recuperar. Se o ADM mudar a senha, o link antigo para de funcionar e é preciso mandar o link novo.
 2. O app abre o seu cadastro (nome, emoji, tempo de tênis e nível).
 3. Em **Mais > Compartilhar link de convite**, mande o link no grupo do WhatsApp. Quem abrir entra direto e faz o próprio cadastro. Cada um só edita o próprio perfil.
 4. Para virar "app": na tela inicial do site tem o botão **📲 Instalar o app**. No Android ele instala direto pelo Chrome. No iPhone ele mostra o passo a passo do Safari (Compartilhar > Adicionar à Tela de Início).

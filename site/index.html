@@ -292,6 +292,12 @@ const activePlayers = () => Object.values(S.players).filter(p => !p.archived).so
 const gref = () => doc(db, 'groups', S.gid);
 const cref = (c, id) => doc(db, 'groups', S.gid, c, id);
 const me = () => S.gid ? LS.get('tenis.me.' + S.gid, null) : null;
+// ADM: quem cria o grupo define um PIN. O hash fica no grupo; o celular liberado guarda o mesmo hash.
+// (Proteção só no app: sem login, as regras do banco não distinguem o ADM.)
+const pinHash = (salt, pin) => sha256(`placar-tenis-adm|${salt}|${pin}`);
+const hasAdmin = () => !!S.group?.adminPin;
+const isAdmin = () => hasAdmin() && LS.get('tenis.adm.' + S.gid, null) === S.group.adminPin;
+const canAdmin = () => !hasAdmin() || isAdmin(); // grupos antigos, sem ADM: todos podem, como antes
 const settings = () => ({ win: S.group?.settings?.win ?? 3, loss: S.group?.settings?.loss ?? 1 });
 
 // ---------- grupos ----------
@@ -307,6 +313,7 @@ function openGroup(gid) {
   LS.set('tenis.current', gid);
   unsubs.push(onSnapshot(gref(), snap => {
     if (!snap.exists()) { toast('Grupo não encontrado'); forgetGroup(gid); closeGroup(); return; }
+    if (snap.data().moved) { forgetGroup(gid); closeGroup(); alert('O ADM mudou o nome ou a senha do grupo. Peça o link novo no grupo do WhatsApp.'); return; }
     S.group = snap.data(); S.loaded = true;
     rememberGroup(gid, S.group.name);
     render();
@@ -451,8 +458,9 @@ function renderSetup() {
       <label>Nome do grupo</label><input id="cn" placeholder="Ex: Tênis de quinta" autocomplete="off">
       <label>Senha do grupo</label><input id="cp" type="password">
       <label>Repita a senha</label><input id="cp2" type="password">
+      <label>Seu PIN de ADM (4 dígitos)</label><input id="cpin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
       <div class="sp2"></div><button class="btn block" data-a="create">Criar grupo</button>
-      <p class="small muted">Quem souber nome + senha entra. Maiúsculas e acentos no nome não importam. A senha não pode ser recuperada nem trocada, então guarde bem.</p></div></div>`;
+      <p class="small muted">Quem souber nome + senha entra. Maiúsculas e acentos no nome não importam. Quem cria o grupo vira o ADM: só o ADM muda a senha, a pontuação e os jogadores. O PIN serve para você entrar como ADM em outro celular. Guarde bem a senha e o PIN: não dá para recuperar.</p></div></div>`;
 }
 
 function meBanner() {
@@ -664,11 +672,18 @@ function vMais() {
   return `<div class="card"><h3>Quem é você neste celular</h3><div class="row between"><span>${m && P(m) ? pn(m) : '<span class="muted">Não escolhido</span>'}</span><button class="btn sm sec" data-a="pickMe">Trocar</button></div></div>
   <div class="card" id="jogadores"><h3>Jogadores</h3>
     <p class="small muted" style="margin-top:0">Cada um se cadastra sozinho ao abrir o link de convite.</p>
-    ${ps.length ? ps.map(p => `<div class="row between line"><span style="${p.archived ? 'opacity:.5' : ''}">${p.emoji || '🎾'} ${esc(p.name)}${p.id === m ? ' (você)' : ''}${p.archived ? ' (inativo)' : ''}</span>${p.id === m ? `<button class="btn ghost sm" data-a="editPlayer" data-id="${p.id}">Editar</button>` : ''}</div>`).join('') : '<p class="muted">Ninguém cadastrado ainda.</p>'}</div>
+    ${ps.length ? ps.map(p => `<div class="row between line"><span style="${p.archived ? 'opacity:.5' : ''}">${p.emoji || '🎾'} ${esc(p.name)}${g.admin === p.id ? ' 👑' : ''}${p.id === m ? ' (você)' : ''}${p.archived ? ' (inativo)' : ''}</span>${p.id === m || canAdmin() ? `<button class="btn ghost sm" data-a="editPlayer" data-id="${p.id}">Editar</button>` : ''}</div>`).join('') : '<p class="muted">Ninguém cadastrado ainda.</p>'}</div>
   <div class="card"><h3>Grupo</h3>
     <button class="btn sec block" data-a="invite">🔗 Compartilhar link de convite</button>
     <p class="small muted">Quem abrir o link entra direto, sem digitar a senha. Mande só para o grupo.</p>
-    <button class="btn sec block" data-a="points">Pontuação: vitória ${win} · derrota ${loss}</button></div>
+    ${canAdmin() ? `<button class="btn sec block" data-a="points">Pontuação: vitória ${win} · derrota ${loss}</button>` : `<p class="small">Pontuação: vitória <b>${win}</b> · derrota <b>${loss}</b></p>`}
+    ${hasAdmin() ? `<p class="small muted" style="margin-bottom:0">👑 ADM: <b>${g.admin && P(g.admin) ? esc(P(g.admin).name) : 'quem criou o grupo'}</b></p>` : ''}
+    ${hasAdmin() && !isAdmin() ? '<div class="sp"></div><button class="btn ghost block" data-a="admUnlock">Sou o ADM (entrar com PIN)</button>' : ''}</div>
+  ${isAdmin() ? `<div class="card" id="admcard"><h3>👑 Administração</h3>
+    <p class="small muted" style="margin-top:0">Você é o ADM neste celular. Em Jogadores, toque em Editar para corrigir dados ou marcar alguém como inativo.</p>
+    <button class="btn sec block" data-a="admGroup">✏️ Mudar nome ou senha do grupo</button><div class="sp"></div>
+    <button class="btn sec block" data-a="admPin">🔢 Trocar meu PIN de ADM</button><div class="sp"></div>
+    <button class="btn sec block" data-a="admPass">🤝 Passar o ADM para outra pessoa</button></div>` : ''}
   <div class="card"><h3>💾 Backup</h3>
     <p class="small">Último backup manual: <b>${fmt(g.lastBackupAt)}</b><br>Último backup automático: <b>${fmt(g.lastAutoBackupAt)}</b></p>
     <button class="btn block" data-a="backup">Baixar backup</button><div class="sp"></div>
@@ -905,6 +920,30 @@ const refreshSplit = () => { $$('#modal .gsp').forEach(b => b.classList.toggle('
 
 // ---------- histórico e desfazer ----------
 const stripId = o => { if (!o) return null; const { id, ...r } = o; return r; };
+
+// Mudar nome/senha = mudar o endereço (gid). Copia tudo para o novo, troca este celular e só então apaga o antigo.
+async function moveGroup(ngid, name) {
+  const old = S.gid, oldName = S.group.name, myId = me(), adm = LS.get('tenis.adm.' + old, null);
+  if ((await getDoc(doc(db, 'groups', ngid))).exists()) return toast('Já existe um grupo com esse nome e senha');
+  const ops = []; COLS.forEach(c => Object.values(S[c]).forEach(x => ops.push([c, x.id, stripId(x)])));
+  await setDoc(doc(db, 'groups', ngid), { ...S.group, name, movedFrom: old });
+  for (let i = 0; i < ops.length; i += 400) {
+    const b = writeBatch(db); ops.slice(i, i + 400).forEach(([c, id, r]) => b.set(doc(db, 'groups', ngid, c, id), r)); await b.commit();
+  }
+  if (myId) LS.set('tenis.me.' + ngid, myId);
+  if (adm) LS.set('tenis.adm.' + ngid, adm);
+  forgetGroup(old); closeModal(); openGroup(ngid);
+  logEv(oldName !== name ? `mudou o grupo de "${oldName}" para "${name}" (link novo)` : 'mudou a senha do grupo (link novo)');
+  try {
+    for (let i = 0; i < ops.length; i += 400) {
+      const b = writeBatch(db); ops.slice(i, i + 400).forEach(([c, id]) => b.delete(doc(db, 'groups', old, c, id))); await b.commit();
+    }
+    await setDoc(doc(db, 'groups', old), { name: oldName, moved: true, movedAt: Date.now() });
+  } catch (e) { console.error(e); toast('Grupo novo pronto, mas não consegui limpar o antigo'); }
+  M = { kind: 'moved' };
+  openModal(`${head('✅ Grupo atualizado')}<p>Agora mande o <b>link novo</b> no grupo do WhatsApp. O antigo não funciona mais.</p>
+    <div class="sp2"></div><button class="btn block" data-a="invite">📲 Mandar link novo</button>`);
+}
 const teamTxt = t => (t || []).map(pshort).join('/');
 const matchLabel = m => `${teamTxt(m.teamA)} ${scoreText(m)} ${teamTxt(m.teamB)}`;
 function logEv(text) {
@@ -967,7 +1006,7 @@ const head = t => `<div class="head"><h2 style="margin:0">${t}</h2><button class
 function openModal(html) {
   const el = $('#modal'), prev = el.querySelector('.sheet');
   const st = (!el.classList.contains('hidden') && prev) ? prev.scrollTop : 0;
-  el.innerHTML = `<div class="sheet">${html}</div>`; el.classList.remove('hidden');
+  el.innerHTML = `<div class="sheet">${html}</div>`; el.classList.remove('hidden'); hideAsk();
   el.querySelector('.sheet').scrollTop = st;
 }
 function closeModal() { $('#modal').classList.add('hidden'); $('#modal').innerHTML = ''; M = null; }
@@ -1152,8 +1191,8 @@ function playerModal(id, self) {
     <label>${mine ? 'Qual o seu nível?' : 'Nível'}${self ? '' : ' (opcional)'}</label><div class="chips" id="lvlchips">${lvlChips()}</div>
     <div id="probox">${proBox()}</div>
     <div class="sp2"></div><button class="btn block" data-a="savePlayer">${self ? 'Pronto, sou eu!' : 'Salvar'}</button>
-    ${p ? `<div class="sp"></div><button class="btn sec block" data-a="archivePlayer">${p.archived ? 'Reativar' : 'Marcar como inativo'}</button>` : ''}
-    ${p && !used ? '<div class="sp"></div><button class="btn danger block" data-a="delPlayer">Excluir</button>' : ''}`);
+    ${p && canAdmin() ? `<div class="sp"></div><button class="btn sec block" data-a="archivePlayer">${p.archived ? 'Reativar' : 'Marcar como inativo'}</button>` : ''}
+    ${p && !used && canAdmin() ? '<div class="sp"></div><button class="btn danger block" data-a="delPlayer">Excluir</button>' : ''}`);
   if (!p) setTimeout(() => $('#pname')?.focus(), 60);
 }
 
@@ -1278,6 +1317,7 @@ const TOURS = {
     { sel: '[data-a=pickMe]', t: 'Quem é você', d: 'Escolha seu nome. Fica salvo neste celular e serve para votar e encerrar o dia.' },
     { sel: '#jogadores', t: 'Jogadores', d: 'Quem está no grupo. Cada um se cadastra pelo link de convite e só edita o próprio perfil.' },
     { sel: '[data-a=invite]', t: 'Convidar', d: 'Manda o link no grupo do WhatsApp. Quem abrir entra direto.' },
+    { sel: '#admcard', t: 'Administração', d: 'Só o ADM vê isto: mudar nome ou senha do grupo, trocar o PIN e passar o ADM para outra pessoa.' },
     { sel: '[data-a=backup]', t: 'Backup', d: 'Baixe uma cópia de tudo de vez em quando. Também tem backup automático toda semana.' },
   ],
 };
@@ -1400,18 +1440,21 @@ const A = {
   async join() {
     const n = $('#jn').value, p = $('#jp').value;
     if (!n.trim() || !p) return toast('Preencha nome e senha');
-    try { const gid = await groupKey(n, p); const s = await getDoc(doc(db, 'groups', gid)); if (!s.exists()) return toast('Nome ou senha incorretos'); openGroup(gid); }
+    try { const gid = await groupKey(n, p); const s = await getDoc(doc(db, 'groups', gid)); if (!s.exists()) return toast('Nome ou senha incorretos'); if (s.data().moved) return toast('Esse grupo mudou de nome ou senha. Peça o link novo ao ADM.'); openGroup(gid); }
     catch (e) { console.error(e); toast('Erro ao conectar'); }
   },
   async create() {
-    const n = $('#cn').value.trim(), p = $('#cp').value, p2 = $('#cp2').value;
+    const n = $('#cn').value.trim(), p = $('#cp').value, p2 = $('#cp2').value, pin = $('#cpin').value.trim();
     if (!n || !p) return toast('Preencha nome e senha');
     if (p.length < 4) return toast('Senha com pelo menos 4 caracteres');
     if (p !== p2) return toast('As senhas não batem');
+    if (!/^\d{4}$/.test(pin)) return toast('O PIN de ADM precisa ter 4 números');
     try {
       const gid = await groupKey(n, p); const s = await getDoc(doc(db, 'groups', gid));
       if (s.exists()) return toast('Esse grupo já existe. Use Entrar.');
-      await setDoc(doc(db, 'groups', gid), { name: n, createdAt: Date.now(), settings: { win: 3, loss: 1 } });
+      const adminSalt = uid(), adminPin = await pinHash(adminSalt, pin);
+      await setDoc(doc(db, 'groups', gid), { name: n, createdAt: Date.now(), settings: { win: 3, loss: 1 }, admin: null, adminSalt, adminPin });
+      LS.set('tenis.adm.' + gid, adminPin);
       openGroup(gid); toast('Grupo criado! Agora faça o seu cadastro');
     } catch (e) { console.error(e); toast('Erro ao criar grupo'); }
   },
@@ -1611,7 +1654,7 @@ const A = {
   delCompra: d => { const c = S.compras[d.id]; if (c) removeWithUndo([['compras', d.id]], `compra de bolinhas de ${fmtD(c.date).slice(0, 5)}`); },
 
   // jogadores
-  editPlayer: d => { if (d.id === me()) playerModal(d.id); },
+  editPlayer: d => { if (d.id === me() || canAdmin()) playerModal(d.id); },
   emo: (d, el) => { M.emoji = d.e; $$('#modal [data-a="emo"]').forEach(b => b.classList.toggle('on', b === el)); },
   savePlayer() {
     const name = $('#pname').value.trim(); if (!name) return toast('Digite o nome');
@@ -1623,6 +1666,7 @@ const A = {
     save(setDoc(cref('players', id), { name, emoji: M.emoji, level: M.level || '', tempo: M.tempo || '', archived: ex?.archived || false, createdAt: ex?.createdAt || Date.now() }));
     const first = !M.id && !me() && !self;
     if (self) LS.set('tenis.me.' + S.gid, id);
+    if (self && isAdmin() && !S.group.admin) save(updateDoc(gref(), { admin: id }));
     logEv(ex ? (ex.name !== name ? `renomeou ${ex.name} para ${name}` : `editou o jogador ${name}`) : self ? `${name} se cadastrou` : `cadastrou o jogador ${name}`);
     closeModal(); toast(self ? `Bem-vindo(a), ${name}! 🎾` : 'Jogador salvo');
     if (self) render();
@@ -1633,13 +1677,78 @@ const A = {
   lvl: d => { M.level = M.level === d.v ? '' : d.v; M.proOk = false; M.proQ = Math.floor(Math.random() * PRO_ASK.length); refreshLevel(); },
   proYes: () => { M.proOk = true; refreshLevel(); toast('Anotado. A galera vai cobrar isso em quadra 😏'); },
   proNo: () => { M.level = 'avancado'; M.proOk = false; refreshLevel(); toast('Humildade é tudo. Ficou Avançado 😉'); },
-  archivePlayer() { const p = S.players[M.id]; save(updateDoc(cref('players', M.id), { archived: !p.archived })); logEv(`${p.archived ? 'reativou' : 'marcou como inativo'} ${p.name}`); closeModal(); },
-  delPlayer() { const p = S.players[M.id]; closeModal(); removeWithUndo([['players', p.id]], `jogador ${p.name}`); },
+  archivePlayer() { if (!canAdmin()) return toast('Só o ADM pode fazer isso'); const p = S.players[M.id]; save(updateDoc(cref('players', M.id), { archived: !p.archived })); logEv(`${p.archived ? 'reativou' : 'marcou como inativo'} ${p.name}`); closeModal(); },
+  delPlayer() { if (!canAdmin()) return toast('Só o ADM pode fazer isso'); const p = S.players[M.id]; closeModal(); removeWithUndo([['players', p.id]], `jogador ${p.name}`); },
   pickMe: () => pickMeModal(null),
   setMe: d => { LS.set('tenis.me.' + S.gid, d.id); const after = M?.after; closeModal(); render(); toast(`Oi, ${pshort(d.id)}!`); if (after) after(); },
 
   // config / backup
-  points: () => pointsModal(),
+  points: () => canAdmin() ? pointsModal() : toast('Só o ADM muda a pontuação'),
+  // ADM
+  admUnlock: () => { M = { kind: 'adm' }; openModal(`${head('👑 Entrar como ADM')}<label>PIN de ADM</label><input id="apin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+    <div class="sp2"></div><button class="btn block" data-a="admUnlockGo">Entrar</button>`); setTimeout(() => $('#apin')?.focus(), 60); },
+  async admUnlockGo() {
+    const h = await pinHash(S.group.adminSalt, $('#apin').value.trim());
+    if (h !== S.group.adminPin) return toast('PIN incorreto');
+    LS.set('tenis.adm.' + S.gid, h); closeModal(); render(); toast('Você é o ADM neste celular 👑');
+  },
+  admPin: () => { if (!isAdmin()) return; M = { kind: 'adm' }; openModal(`${head('🔢 Trocar PIN de ADM')}<label>Novo PIN (4 números)</label><input id="apin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+    <label>Repita o novo PIN</label><input id="apin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+    <div class="sp2"></div><button class="btn block" data-a="admPinGo">Salvar</button><p class="small muted">Outros celulares em que você entrou como ADM vão pedir o PIN novo.</p>`); },
+  async admPinGo() {
+    if (!isAdmin()) return;
+    const a = $('#apin').value.trim(), b = $('#apin2').value.trim();
+    if (!/^\d{4}$/.test(a)) return toast('O PIN precisa ter 4 números'); if (a !== b) return toast('Os PINs não batem');
+    const h = await pinHash(S.group.adminSalt, a);
+    save(updateDoc(gref(), { adminPin: h })); LS.set('tenis.adm.' + S.gid, h);
+    logEv('trocou o PIN de ADM'); closeModal(); toast('PIN trocado');
+  },
+  admPass: () => {
+    if (!isAdmin()) return;
+    const ps = activePlayers().filter(p => p.id !== S.group.admin);
+    if (!ps.length) return toast('Ainda não tem outro jogador cadastrado');
+    M = { kind: 'adm', to: null };
+    openModal(`${head('🤝 Passar o ADM')}<p class="small muted">Escolha o novo ADM e crie um PIN para ele. Passe o PIN pessoalmente. Você deixa de ser ADM.</p>
+      <div class="chips">${ps.map(p => `<button class="chip" data-a="admTo" data-id="${p.id}">${pn(p.id)}</button>`).join('')}</div>
+      <label>PIN do novo ADM (4 números)</label><input id="apin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+      <label>Repita o PIN</label><input id="apin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+      <div class="sp2"></div><button class="btn block" data-a="admPassGo">Passar o ADM</button>`);
+  },
+  admTo: (d, el) => { M.to = d.id; $$('#modal [data-a="admTo"]').forEach(b => b.classList.toggle('on', b === el)); },
+  async admPassGo() {
+    if (!isAdmin()) return;
+    const a = $('#apin').value.trim(), b = $('#apin2').value.trim();
+    if (!M.to) return toast('Escolha o novo ADM');
+    if (!/^\d{4}$/.test(a)) return toast('O PIN precisa ter 4 números'); if (a !== b) return toast('Os PINs não batem');
+    if (!confirm(`Passar o ADM para ${P(M.to).name}? Você deixa de ser ADM.`)) return;
+    const to = M.to, h = await pinHash(S.group.adminSalt, a);
+    await updateDoc(gref(), { admin: to, adminPin: h }).catch(fail);
+    LS.del('tenis.adm.' + S.gid);
+    logEv(`passou o ADM para ${P(to).name}`); closeModal(); render(); toast(`${P(to).name} agora é o ADM 👑`);
+  },
+  admGroup: () => {
+    if (!isAdmin()) return;
+    M = { kind: 'adm' };
+    openModal(`${head('✏️ Nome e senha do grupo')}
+      <label>Senha atual</label><input id="gcur" type="password" autocomplete="off">
+      <label>Nome do grupo</label><input id="gname" value="${esc(S.group.name)}" autocomplete="off">
+      <label>Nova senha (deixe vazio para manter)</label><input id="gp" type="password" autocomplete="off">
+      <label>Repita a nova senha</label><input id="gp2" type="password" autocomplete="off">
+      <div class="sp2"></div><button class="btn block" data-a="admGroupGo">Salvar</button>
+      <p class="small muted">⚠️ O link de convite antigo para de funcionar e todo mundo sai do grupo. Depois de salvar, mande o link novo no WhatsApp.</p>`);
+  },
+  async admGroupGo() {
+    if (!isAdmin()) return;
+    const cur = $('#gcur').value, name = $('#gname').value.trim(), p = $('#gp').value, p2 = $('#gp2').value;
+    if (!cur) return toast('Digite a senha atual'); if (!name) return toast('Digite o nome do grupo');
+    if (p && p.length < 4) return toast('Senha com pelo menos 4 caracteres'); if (p !== p2) return toast('As senhas novas não batem');
+    if (await groupKey(S.group.name, cur) !== S.gid) return toast('Senha atual incorreta');
+    const ngid = await groupKey(name, p || cur);
+    if (ngid === S.gid) { if (name !== S.group.name) { save(updateDoc(gref(), { name })); logEv(`renomeou o grupo para ${name}`); } closeModal(); return toast('Salvo'); }
+    if (!confirm('Mudar mesmo? Todo mundo vai precisar do link novo.')) return;
+    $('#modal [data-a=admGroupGo]').disabled = true; toast('Mudando… não feche o app');
+    try { await moveGroup(ngid, name); } catch (e) { console.error(e); toast('Erro ao mudar o grupo. Nada foi apagado.'); }
+  },
   savePoints() {
     const w = parseInt($('#pw').value), l = parseInt($('#pl').value);
     if (isNaN(w) || isNaN(l)) return toast('Valores inválidos');

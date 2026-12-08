@@ -28,7 +28,8 @@ App web do grupo de tênis do Kauê com os amigos. Ele registra os dias de jogo,
 - **Grupo:** `/groups/{gid}`, onde `gid = sha256("placar-tenis|" + nomeNormalizado + "|" + senha)` (função `groupKey`). Sem login: quem sabe nome e senha (ou tem o link `#convite=<gid>`) entra. As regras impedem listar grupos.
 - **Subcoleções do grupo:** a constante `COLS` tem `players, matches, days, votes, isoladas, compras, gastos, log`.
   - Ao **adicionar uma coleção**, atualizar 3 lugares: `COLS` em `index.html`, a lista em `site/firestore.rules` (e avisar o Kauê para colar no console do Firebase) e `COLS` em `backup/scripts/backup.mjs`.
-- **Campos no doc do grupo:** `name`, `createdAt`, `settings {win, loss}`, `next` (próximo jogo e `rsvp`), `lastBackupAt`, `lastAutoBackupAt`.
+- **Campos no doc do grupo:** `name`, `createdAt`, `settings {win, loss}`, `next` (próximo jogo e `rsvp`), `lastBackupAt`, `lastAutoBackupAt`, `admin` (id do jogador ADM), `adminSalt`, `adminPin` (hash do PIN), `movedFrom`. Um grupo que mudou de nome/senha vira um "túmulo" `{name, moved: true, movedAt}` e as subcoleções são apagadas.
+- **ADM:** quem cria o grupo define um PIN. `isAdmin()` = o celular guarda em `tenis.adm.<gid>` o mesmo hash de `adminPin`. `canAdmin()` libera tudo em grupos antigos sem `adminPin`. A proteção é só no app (sem login, as regras não distinguem o ADM). Mudar nome/senha muda o `gid`: `moveGroup()` copia tudo para o novo, troca o celular e apaga o antigo.
 - **Dia** = doc em `days/{YYYY-MM-DD}`, com `attendees`, `closed` (trava tudo) e `vote {openedAt, closesAt, closed}`.
 - **Estado em memória:** `S` (dados via `onSnapshot`) e `M` (modal aberto). Preferências locais vão no `localStorage` via `LS` (`tenis.me.<gid>` = quem sou eu, `tenis.tour.<tela>`, etc.).
 - **Padrões de código:**
