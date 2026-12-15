@@ -347,11 +347,13 @@ function inPeriod(date) {
   if (S.pmode === 'ano') return date.startsWith(String(S.py));
   return date.startsWith(`${S.py}-${pad(S.pm)}`);
 }
+// Sets ficam no banco como [{a, b}] porque o Firestore não aceita lista dentro de lista. setsOf também lê o formato antigo [[a, b]].
+const setsOf = m => (m.sets || []).map(s => Array.isArray(s) ? s : [s?.a ?? '', s?.b ?? '']);
 function matchGames(m) {
-  if (m.format === 'sets') { let a = 0, b = 0; (m.sets || []).forEach(([x, y]) => { a += +x || 0; b += +y || 0; }); return [a, b]; }
+  if (m.format === 'sets') { let a = 0, b = 0; setsOf(m).forEach(([x, y]) => { a += +x || 0; b += +y || 0; }); return [a, b]; }
   return [+m.scoreA || 0, +m.scoreB || 0];
 }
-const scoreText = m => m.format === 'sets' ? (m.sets || []).map(([x, y]) => `${x}-${y}`).join(' ') : `${m.scoreA} x ${m.scoreB}`;
+const scoreText = m => m.format === 'sets' ? setsOf(m).map(([x, y]) => `${x}-${y}`).join(' ') : `${m.scoreA} x ${m.scoreB}`;
 function standings(filter) {
   const { win, loss } = settings(); const t = {};
   const get = id => t[id] ||= { id, pts: 0, j: 0, v: 0, gf: 0, ga: 0 };
@@ -622,7 +624,7 @@ function bestPositions(id) {
   return out.sort((a, b) => a.pos - b.pos || b.label.localeCompare(a.label));
 }
 function myScore(m, inA) {
-  if (m.format === 'sets') return (m.sets || []).map(([x, y]) => inA ? `${x}-${y}` : `${y}-${x}`).join(' ');
+  if (m.format === 'sets') return setsOf(m).map(([x, y]) => inA ? `${x}-${y}` : `${y}-${x}`).join(' ');
   return inA ? `${m.scoreA} x ${m.scoreB}` : `${m.scoreB} x ${m.scoreA}`;
 }
 function vPainel() {
@@ -729,7 +731,7 @@ function medals(id) {
   let run = 0, bestRun = 0, prev = null;
   [...new Set(days.map(wk))].sort((a, b) => a - b).forEach(w => { run = prev !== null && w === prev + 1 ? run + 1 : 1; bestRun = Math.max(bestRun, run); prev = w; });
   const pneu = all.some(m => { const inA = m.teamA.includes(id); const six0 = (x, y) => x >= 6 && y === 0;
-    return m.format === 'sets' ? (m.sets || []).some(([x, y]) => inA ? six0(x, y) : six0(y, x)) : inA ? six0(m.scoreA, m.scoreB) : six0(m.scoreB, m.scoreA); });
+    return m.format === 'sets' ? setsOf(m).some(([x, y]) => inA ? six0(x, y) : six0(y, x)) : inA ? six0(m.scoreA, m.scoreB) : six0(m.scoreB, m.scoreA); });
   const craque = Object.values(S.days).filter(d => voteState(d) === 'closed' && tally(d.date).res.craque.winners.includes(id)).length;
   const iso = Object.values(S.isoladas).filter(x => x.playerId === id).reduce((s, x) => s + (+x.qty || 1), 0);
   const compras = Object.values(S.compras).filter(c => c.by === id).length;
@@ -1052,7 +1054,7 @@ function dayModal(date) {
 function matchModal(date, ex, prefill) {
   const att = S.days[date]?.attendees?.length ? S.days[date].attendees : activePlayers().map(p => p.id);
   M = ex
-    ? { kind: 'match', id: ex.id, date: ex.date, type: ex.type, format: ex.format, A: [...ex.teamA], B: [...ex.teamB], scoreA: ex.scoreA ?? '', scoreB: ex.scoreB ?? '', sets: (ex.sets || []).map(s => [...s]) }
+    ? { kind: 'match', id: ex.id, date: ex.date, type: ex.type, format: ex.format, A: [...ex.teamA], B: [...ex.teamB], scoreA: ex.scoreA ?? '', scoreB: ex.scoreB ?? '', sets: setsOf(ex).map(s => [...s]) }
     : { kind: 'match', id: null, date, type: prefill ? (prefill.A.length === 2 ? 'duplas' : 'simples') : (att.length >= 4 ? 'duplas' : 'simples'), format: 'games', A: prefill?.A || [], B: prefill?.B || [], scoreA: '', scoreB: '', sets: [['', ''], ['', '']] };
   if (!M.sets.length) M.sets = [['', ''], ['', '']];
   M.pool = [...new Set([...att, ...M.A, ...M.B])];
@@ -1560,7 +1562,7 @@ const A = {
       if (!sets.length) return toast('Preencha os sets');
       let wa = 0, wb = 0; sets.forEach(([x, y]) => { if (x > y) wa++; else if (y > x) wb++; });
       if (wa === wb) return toast('Sets empatados, confira o placar');
-      Object.assign(data, { sets, scoreA: wa, scoreB: wb, winner: wa > wb ? 'A' : 'B' });
+      Object.assign(data, { sets: sets.map(([a, b]) => ({ a, b })), scoreA: wa, scoreB: wb, winner: wa > wb ? 'A' : 'B' });
     }
     const id = M.id || uid();
     if (!M.id) { data.createdAt = Date.now(); data.by = me(); }
@@ -1788,7 +1790,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
   if (!el) { if (e.target.id === 'modal') closeModal(); return; }
   const fn = A[el.dataset.a];
-  if (fn) { e.preventDefault(); fn(el.dataset, el); }
+  if (fn) { e.preventDefault(); try { fn(el.dataset, el); } catch (err) { fail(err); } }
 });
 
 document.addEventListener('change', e => {

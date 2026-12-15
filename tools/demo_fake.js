@@ -39,10 +39,12 @@ async function getDocs(q) {
   return { docs, size: docs.length, forEach: fn => docs.forEach(fn) };
 }
 function setPath(o, k, v) { const ps = k.split('.'); let t = o; ps.slice(0, -1).forEach(p => t = t[p] ||= {}); t[ps.at(-1)] = v; }
-async function setDoc(r, d, opt) { const k = key(r.path); const cur = opt?.merge ? (store.get(k) || {}) : {}; store.set(k, { ...cur, ...clone(d) }); notify(); }
+// Como o Firestore de verdade: lista dentro de lista é recusada na hora.
+function noNested(v, inArr) { if (Array.isArray(v)) { if (inArr) throw Object.assign(new Error('Nested arrays are not supported'), { code: 'invalid-argument' }); v.forEach(x => noNested(x, true)); } else if (v && typeof v === 'object') Object.values(v).forEach(x => noNested(x, false)); }
+async function setDoc(r, d, opt) { noNested(d); const k = key(r.path); const cur = opt?.merge ? (store.get(k) || {}) : {}; store.set(k, { ...cur, ...clone(d) }); notify(); }
 async function updateDoc(r, d) { const cur = store.get(key(r.path)); if (!cur) throw new Error('no doc'); Object.entries(d).forEach(([k, v]) => setPath(cur, k, clone(v))); notify(); }
 async function deleteDoc(r) { store.delete(key(r.path)); notify(); }
-function writeBatch() { const ops = []; return { set: (r, d, o) => ops.push(() => setDoc(r, d, o)), update: (r, d) => ops.push(() => updateDoc(r, d)), delete: r => ops.push(() => deleteDoc(r)), commit: async () => { for (const o of ops) await o(); } }; }
+function writeBatch() { const ops = []; return { set: (r, d, o) => { noNested(d); ops.push(() => setDoc(r, d, o)); }, update: (r, d) => ops.push(() => updateDoc(r, d)), delete: r => ops.push(() => deleteDoc(r)), commit: async () => { for (const o of ops) await o(); } }; }
 window.confirm = () => true;
 window.resetDemo = () => { try { Object.keys(localStorage).filter(k => k.startsWith('tenis.')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); };
 // ==================================================================
