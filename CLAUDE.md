@@ -32,11 +32,13 @@ App web do grupo de tênis do Kauê com os amigos. Ele registra os dias de jogo,
 - **Campos no doc do grupo:** `name`, `createdAt`, `settings {win, loss}`, `next` (próximo jogo e `rsvp`), `lastBackupAt`, `lastAutoBackupAt`, `admin` (id do jogador ADM), `adminSalt`, `adminPin` (hash do PIN), `movedFrom`. Um grupo que mudou de nome/senha vira um "túmulo" `{name, moved: true, movedAt}` e as subcoleções são apagadas.
 - **ADM:** quem cria o grupo define um PIN. `isAdmin()` = o celular guarda em `tenis.adm.<gid>` o mesmo hash de `adminPin`. `canAdmin()` libera tudo em grupos antigos sem `adminPin`. A proteção é só no app (sem login, as regras não distinguem o ADM). Mudar nome/senha muda o `gid`: `moveGroup()` copia tudo para o novo, troca o celular e apaga o antigo.
 - **Dia** = doc em `days/{YYYY-MM-DD}`, com `attendees`, `closed` (trava tudo) e `vote {openedAt, closesAt, closed}`.
+- **Dia reaberto:** o ADM reabre um dia encerrado (`closed: false`, `reopenedAt`). O `vote` original é mantido e encerrar de novo não abre outra votação.
+- **Convidado:** jogador com `guest: true`. Pontua normalmente, mas fica fora de `members()` (presença padrão, "sem resposta", divisão de bolinhas) e de `voters()`. Vira jogador do grupo ao se escolher em "Quem é você" ou pelo ADM.
 - **Estado em memória:** `S` (dados via `onSnapshot`) e `M` (modal aberto). Preferências locais vão no `localStorage` via `LS` (`tenis.me.<gid>` = quem sou eu, `tenis.tour.<tela>`, etc.).
 - **Padrões de código:**
   - Navegação: `go(tab)` com `history.pushState`. Telas em `TABS` e funções `vNome()`. `render()` redesenha `#main`.
   - Cliques: `data-a="acao"` → objeto `A`. Selects: `data-c="acao"`.
-  - Modais: `openModal(html)` / `closeModal()`, título com `head()`.
+  - Modais: `openModal(html)` / `closeModal()`, título com `head()`. Cada modal ocupa uma entrada no histórico (o voltar fecha só ele). Fechamento pelo usuário passa por `tryClose()`, que pergunta se houver algo preenchido.
   - Toda mutação relevante chama `logEv(texto)` (histórico). Exclusões usam `removeWithUndo(items, label)`.
   - Sempre escapar texto vindo dos dados com `esc()`.
   - Tutoriais: `TOURS[tela]` (seletores CSS + textos). Ao mudar uma tela, conferir se os seletores do tutorial ainda existem.

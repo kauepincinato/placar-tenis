@@ -114,7 +114,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12p
 .modal.hidden{display:none}
 .sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
-.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30;white-space:nowrap}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%) translateY(-20px);width:max-content;max-width:calc(100vw - 24px);text-align:center;background:var(--ink);color:#fff;padding:10px 16px;border-radius:18px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:33;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .toast.show{opacity:1;transform:translateX(-50%)}
 
 
@@ -126,6 +126,19 @@ label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12p
 .stepper button{width:42px;height:42px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:20px;color:var(--ink)}
 .setrow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .setrow input{width:72px;text-align:center}
+/* partida: times e placar por botões */
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.team{min-width:0;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer}
+.team.act.ta{border-color:var(--court)}.team.act.tb{border-color:var(--clay)}
+.slot{display:block;width:100%;min-height:40px;margin-top:6px;padding:8px;border:0;border-radius:8px;font:inherit;font-size:14px;font-weight:600;color:#fff;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ta .slot{background:var(--court)}.tb .slot{background:var(--clay)}
+.team .slot.free{background:none;border:1.5px dashed var(--line);color:var(--muted);font-weight:400}
+.pad{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:4px}
+.pad button{height:44px;padding:0;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:17px;font-weight:600}
+.pad.pa button.on{background:var(--court);border-color:var(--court);color:#fff}
+.pad.pb button.on{background:var(--clay);border-color:var(--clay);color:#fff}
+.savebar{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));display:flex;gap:8px;background:var(--bg);margin-top:8px;padding:8px 0}
+.savebar .btn{flex:1;padding:12px 8px}
 .line{padding:8px 0;border-top:1px solid var(--line)}
 .line>b,.line>span>b,.bal .v,.score{white-space:nowrap}
 .line>b{flex:none;margin-left:8px}
@@ -303,6 +316,9 @@ const P = id => S.players[id];
 const pn = id => { const p = P(id); return p ? `${p.emoji || '🎾'} ${esc(p.name)}` : '<span class="muted">?</span>'; };
 const pshort = id => { const p = P(id); return p ? esc(p.name) : '?'; };
 const activePlayers = () => Object.values(S.players).filter(p => !p.archived).sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+// Convidado: jogador sem cadastro próprio (guest: true). Joga e pontua, mas não é cobrado em presença, votos nem bolinhas.
+const members = () => activePlayers().filter(p => !p.guest);
+const voters = d => (d.attendees || []).filter(id => !P(id)?.guest);
 const gref = () => doc(db, 'groups', S.gid);
 const cref = (c, id) => doc(db, 'groups', S.gid, c, id);
 const me = () => S.gid ? LS.get('tenis.me.' + S.gid, null) : null;
@@ -505,7 +521,7 @@ function vRanking() {
   const stk = streaks();
   if (rows.length) h += `<div class="card" style="padding:6px 10px"><table class="rank"><tr><th></th><th class="name">Jogador</th><th>Pts</th><th>J</th><th>V</th><th>%</th><th>Saldo</th></tr>${rows.map((r, i) => {
     const s = r.gf - r.ga;
-    return `<tr><td class="pos">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="name">${pn(r.id)}${fire(r.id, stk)}</td><td class="pts">${r.pts}</td><td>${r.j}</td><td>${r.v}</td><td>${Math.round(r.v / r.j * 100)}%</td><td>${s > 0 ? '+' : ''}${s}</td></tr>`;
+    return `<tr><td class="pos">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="name">${pn(r.id)}${fire(r.id, stk)}${P(r.id)?.guest ? ' <span class="small muted">(conv.)</span>' : ''}</td><td class="pts">${r.pts}</td><td>${r.j}</td><td>${r.v}</td><td>${Math.round(r.v / r.j * 100)}%</td><td>${s > 0 ? '+' : ''}${s}</td></tr>`;
   }).join('')}</table></div>`;
   h += `<p class="small muted" style="text-align:center">🔥 = 3+ vitórias seguidas · Vitória ${win} pts · Derrota ${loss} pt · Desempate: % de vitórias, depois saldo de games</p>`;
   return h + duoCard();
@@ -541,7 +557,7 @@ function dayCard(d) {
   Object.values(S.isoladas).filter(x => x.date === d.date).forEach(x => isoBy[x.playerId] = (isoBy[x.playerId] || 0) + (+x.qty || 1));
   const vs = voteState(d), att = d.attendees || [], locked = !!d.closed;
   const voteBtn = vs === 'none' ? ''
-    : vs === 'open' ? `<button class="btn sm clay" data-a="vote" data-d="${d.date}">🗳️ Votar (${dayVotes(d.date).length}/${att.length})</button>`
+    : vs === 'open' ? `<button class="btn sm clay" data-a="vote" data-d="${d.date}">🗳️ Votar (${dayVotes(d.date).length}/${voters(d).length})</button>`
     : `<button class="btn sm sec" data-a="results" data-d="${d.date}">🏅 Resultado</button>`;
   const open = dayOpen(d);
   const badge = !locked ? '<span class="badge live">em andamento</span>' : vs === 'open' ? '<span class="badge live">votação aberta</span>' : '<span class="badge">🔒 encerrado</span>';
@@ -557,7 +573,7 @@ function dayCard(d) {
     ${ms.map(matchRow).join('')}
     ${Object.keys(isoBy).length ? `<div class="small line">🚀 Isoladas: ${Object.entries(isoBy).map(([id, q]) => `${pshort(id)} ${q}`).join(' · ')}</div>` : ''}
     <div class="row wrap" style="margin-top:10px">
-      ${locked ? voteBtn + `<button class="btn sm sec" data-a="dayShare" data-d="${d.date}">📲 Resumo</button>` : `
+      ${voteBtn}${locked ? `<button class="btn sm sec" data-a="dayShare" data-d="${d.date}">📲 Resumo</button>${canAdmin() ? `<button class="btn sm ghost" data-a="reopenDay" data-d="${d.date}">🔓 Reabrir dia</button>` : ''}` : `
       <button class="btn sm" data-a="newMatch" data-d="${d.date}">+ Partida</button>
       <button class="btn sm sec" data-a="draw" data-d="${d.date}">🎲 Sortear</button>
       <button class="btn sm sec" data-a="newIso" data-d="${d.date}">🚀 Isolada</button>
@@ -573,7 +589,7 @@ function vVotos() {
   const days = Object.values(S.days).sort((a, b) => b.date.localeCompare(a.date));
   const open = days.filter(d => voteState(d) === 'open'), closed = days.filter(d => voteState(d) === 'closed');
   let h = meBanner();
-  h += open.length ? open.map(d => `<div class="card"><div class="row between"><div><b>Votação aberta</b><div class="small muted">${wd(d.date)}, ${fmtD(d.date)} · ${dayVotes(d.date).length}/${(d.attendees || []).length} votaram</div></div><button class="btn clay" data-a="vote" data-d="${d.date}">Votar</button></div></div>`).join('')
+  h += open.length ? open.map(d => `<div class="card"><div class="row between"><div><b>Votação aberta</b><div class="small muted">${wd(d.date)}, ${fmtD(d.date)} · ${dayVotes(d.date).length}/${voters(d).length} votaram</div></div><button class="btn clay" data-a="vote" data-d="${d.date}">Votar</button></div></div>`).join('')
     : `<div class="card small muted">Nenhuma votação aberta. Ela abre quando alguém que jogou toca em "Encerrar dia" na aba Jogos.</div>`;
   if (closed[0]) h += `<button class="btn sec block" style="margin-bottom:12px" data-a="results" data-d="${closed[0].date}">🏅 Último resultado (${fmtD(closed[0].date)})</button>`;
   const y = String(new Date().getFullYear());
@@ -688,7 +704,7 @@ function vMais() {
   return `<div class="card"><h3>Quem é você neste celular</h3><div class="row between"><span>${m && P(m) ? pn(m) : '<span class="muted">Não escolhido</span>'}</span><button class="btn sm sec" data-a="pickMe">Trocar</button></div></div>
   <div class="card" id="jogadores"><h3>Jogadores</h3>
     <p class="small muted" style="margin-top:0">Cada um se cadastra sozinho ao abrir o link de convite.</p>
-    ${ps.length ? ps.map(p => `<div class="row between line"><span style="${p.archived ? 'opacity:.5' : ''}">${p.emoji || '🎾'} ${esc(p.name)}${g.admin === p.id ? ' 👑' : ''}${p.id === m ? ' (você)' : ''}${p.archived ? ' (inativo)' : ''}</span>${p.id === m || canAdmin() ? `<button class="btn ghost sm" data-a="editPlayer" data-id="${p.id}">Editar</button>` : ''}</div>`).join('') : '<p class="muted">Ninguém cadastrado ainda.</p>'}</div>
+    ${ps.length ? ps.map(p => `<div class="row between line"><span style="${p.archived ? 'opacity:.5' : ''}">${p.emoji || '🎾'} ${esc(p.name)}${g.admin === p.id ? ' 👑' : ''}${p.id === m ? ' (você)' : ''}${p.guest ? ' (convidado)' : ''}${p.archived ? ' (inativo)' : ''}</span>${p.id === m || canAdmin() ? `<button class="btn ghost sm" data-a="editPlayer" data-id="${p.id}">Editar</button>` : ''}</div>`).join('') : '<p class="muted">Ninguém cadastrado ainda.</p>'}</div>
   <div class="card"><h3>Grupo</h3>
     <button class="btn sec block" data-a="invite">🔗 Compartilhar link de convite</button>
     <p class="small muted">Quem abrir o link entra direto, sem digitar a senha. Mande só para o grupo.</p>
@@ -817,7 +833,7 @@ function nextCard() {
   if (!n) return `<button class="btn sec block nextbtn" data-a="nextEdit" style="margin-bottom:10px">📅 Marcar próximo jogo</button>`;
   const r = n.rsvp || {}, ps = activePlayers();
   const list = k => ps.filter(p => r[p.id] === k).map(p => esc(p.name));
-  const yes = list('sim'), maybe = list('talvez'), no = list('nao'), none = ps.filter(p => !r[p.id]).map(p => esc(p.name));
+  const yes = list('sim'), maybe = list('talvez'), no = list('nao'), none = ps.filter(p => !p.guest && !r[p.id]).map(p => esc(p.name));
   return `<div class="card nextcard" style="border:1.5px solid var(--clay)">
     <div class="row between"><div><h3 style="margin:0 0 2px;color:var(--clay)">📅 Próximo jogo</h3><h2 style="margin:0">${wd(n.date)}, ${fmtD(n.date).slice(0, 5)}${n.time ? ` · ${esc(n.time)}` : ''}</h2>${n.place ? `<div class="small muted">📍 ${esc(n.place)}</div>` : ''}</div><button class="btn ghost sm" data-a="nextEdit">✏️</button></div>
     ${m && P(m) ? `<div class="seg" style="margin:10px 0">${[['sim', '✅ Vou'], ['talvez', '🤔 Talvez'], ['nao', '❌ Não']].map(([k, l]) => `<button class="${r[m] === k ? 'on' : ''}" data-a="rsvp" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
@@ -1029,23 +1045,61 @@ function installModal() {
 
 // ---------- modais ----------
 const head = t => `<div class="head"><h2 style="margin:0">${t}</h2><button class="btn ghost" data-a="close">✕</button></div>`;
+// Cada janela aberta ocupa uma entrada no histórico, para o "voltar" do celular fechar só a janela.
+let MH = false, skipPop = false;
+const modalOpen = () => !$('#modal').classList.contains('hidden');
 function openModal(html) {
-  const el = $('#modal'), prev = el.querySelector('.sheet');
-  const st = (!el.classList.contains('hidden') && prev) ? prev.scrollTop : 0;
+  const el = $('#modal'), prev = el.querySelector('.sheet'), same = openModal._m === M;
+  const st = modalOpen() && prev && same ? prev.scrollTop : 0;
   el.innerHTML = `<div class="sheet">${html}</div>`; el.classList.remove('hidden'); hideAsk();
   el.querySelector('.sheet').scrollTop = st;
+  openModal._m = M;
+  if (M && M.snap === undefined) M.snap = modalState();
+  if (!MH) { try { history.pushState({ t: S.tab, modal: true }, ''); MH = true; } catch {} }
 }
-function closeModal() { $('#modal').classList.add('hidden'); $('#modal').innerHTML = ''; M = null; }
+function closeModal() {
+  $('#modal').classList.add('hidden'); $('#modal').innerHTML = ''; M = null;
+  // espera o fim da ação: ela pode abrir outra janela ou trocar de tela, e aí a entrada é reaproveitada
+  setTimeout(() => { if (MH && !modalOpen()) { MH = false; skipPop = true; history.back(); } }, 0);
+}
+// retrato do que está preenchido, para saber se fechar perderia algo
+function modalState() {
+  syncMatch();
+  const { snap, pool, gopen, gname, act, typed, ...m } = M;
+  return JSON.stringify([m, $$('#modal input, #modal select').filter(e => e.id !== 'guestName' && !['sa', 'sb'].includes(e.id) && !e.closest('.setrow')).map(e => e.type === 'checkbox' ? e.checked : e.value)], (k, v) => v instanceof Set ? [...v].sort() : v);
+}
+const canClose = () => !M || M.snap === undefined || modalState() === M.snap || confirm('Fechar sem salvar? O que você preencheu será perdido.');
+function tryClose() { if (canClose()) closeModal(); }
 
+const playedOn = date => new Set(dayMatches(date).flatMap(m => [...(m.teamA || []), ...(m.teamB || [])]));
+const lastDayOf = () => Object.values(S.days).filter(d => (d.attendees || []).length).sort((a, b) => b.date.localeCompare(a.date))[0];
 function dayModal(date) {
-  const ex = date ? S.days[date] : null;
-  M = { kind: 'day', date: date || today(), att: new Set(ex?.attendees || []), isNew: !ex };
-  const pool = [...new Set([...activePlayers().map(p => p.id), ...M.att])];
+  const ex = date ? S.days[date] : null, active = id => P(id) && !P(id).archived;
+  let att = ex?.attendees || [], hint = '';
+  if (!ex) {
+    const n = S.group.next, yes = n?.date === today() ? Object.keys(n.rsvp || {}).filter(id => n.rsvp[id] === 'sim') : [], last = lastDayOf();
+    if (yes.length) { att = yes.filter(active); hint = 'Já marquei quem confirmou presença.'; }
+    else if (last) { att = last.attendees.filter(active); hint = `Já marquei quem foi no último dia (${fmtD(last.date).slice(0, 5)}).`; }
+    if (hint) hint += ' Toque para tirar ou colocar.';
+  }
+  M = { kind: 'day', date: date || (S.days[today()] ? '' : today()), att: new Set(att), isNew: !ex, hint };
+  M.pool = [...new Set([...members().map(p => p.id), ...M.att, ...activePlayers().map(p => p.id)])];
+  renderDayModal();
+}
+const guestBox = () => M.gopen
+  ? `<div class="row" style="margin-top:8px"><input id="guestName" placeholder="Nome do convidado" maxlength="24" autocomplete="off" value="${esc(M.gname || '')}"><button class="btn" style="flex:none" data-a="guestAdd">Adicionar</button></div>`
+  : '';
+const guestChip = () => M.gopen ? '' : '<button class="chip" style="border-style:dashed" data-a="guestOpen">+ Convidado</button>';
+function renderDayModal() {
+  if ($('#dd')) M.date = $('#dd').value;
+  const ex = !M.isNew, last = lastDayOf();
   openModal(`${head(ex ? 'Presença' : 'Novo dia de jogo')}
-    ${ex ? `<p><b>${wd(date)}, ${fmtD(date)}</b></p>` : `<label>Data</label><input id="dd" type="date" value="${M.date}">`}
+    ${ex ? `<p><b>${wd(M.date)}, ${fmtD(M.date)}</b></p>` : `<label>Data</label><input id="dd" type="date" value="${M.date}">`}
     <label>Quem foi jogar?</label>
-    <div class="chips">${pool.map(id => `<button class="chip ${M.att.has(id) ? 'on' : ''}" data-a="attT" data-id="${id}">${pn(id)}</button>`).join('')}</div>
-    ${!pool.length ? '<p class="muted">Ninguém cadastrado ainda. Mande o link de convite (em Mais).</p>' : ''}
+    ${M.hint ? `<p class="small muted" style="margin:0 0 8px">${M.hint}</p>` : ''}
+    <div class="row wrap" style="margin-bottom:8px"><button class="btn sm sec" data-a="attSet" data-v="all">Todos</button>${last && last.date !== M.date ? '<button class="btn sm sec" data-a="attSet" data-v="last">Mesmos do último dia</button>' : ''}<button class="btn sm sec" data-a="attSet" data-v="none">Limpar</button></div>
+    <div class="chips">${M.pool.map(id => `<button class="chip ${M.att.has(id) ? 'on' : ''}" data-a="attT" data-id="${id}">${pn(id)}</button>`).join('')}${guestChip()}</div>
+    ${guestBox()}
     <div class="small muted" style="margin-top:6px" id="attCount">${M.att.size} selecionado(s)</div>
     <div class="sp2"></div><button class="btn block" data-a="saveDay">Salvar</button>
     ${ex ? '<div class="sp"></div><button class="btn danger block" data-a="delDay">Excluir dia (e tudo dele)</button>' : ''}`);
@@ -1055,52 +1109,67 @@ function matchModal(date, ex, prefill) {
   const att = S.days[date]?.attendees?.length ? S.days[date].attendees : activePlayers().map(p => p.id);
   M = ex
     ? { kind: 'match', id: ex.id, date: ex.date, type: ex.type, format: ex.format, A: [...ex.teamA], B: [...ex.teamB], scoreA: ex.scoreA ?? '', scoreB: ex.scoreB ?? '', sets: setsOf(ex).map(s => [...s]) }
-    : { kind: 'match', id: null, date, type: prefill ? (prefill.A.length === 2 ? 'duplas' : 'simples') : (att.length >= 4 ? 'duplas' : 'simples'), format: 'games', A: prefill?.A || [], B: prefill?.B || [], scoreA: '', scoreB: '', sets: [['', ''], ['', '']] };
+    : { kind: 'match', id: null, date, type: prefill ? (prefill.A.length === 2 ? 'duplas' : 'simples') : (att.length >= 4 ? 'duplas' : 'simples'), format: prefill?.format || 'games', hint: prefill?.hint || '', A: prefill?.A || [], B: prefill?.B || [], scoreA: '', scoreB: '', sets: [['', ''], ['', '']] };
   if (!M.sets.length) M.sets = [['', ''], ['', '']];
   M.pool = [...new Set([...att, ...M.A, ...M.B])];
+  M.typed = [M.scoreA, M.scoreB, ...M.sets.flat()].some(x => +x > 7); // placar que não cabe nos botões
+  nextTeam();
   renderMatchModal();
 }
 function syncMatch() {
   if (M?.kind !== 'match') return;
-  const a = $('#sa'), b = $('#sb');
+  const a = $('#sa'), b = $('#sb'), g = $('#guestName');
+  if (g) M.gname = g.value;
   if (a) { M.scoreA = a.value; M.scoreB = b.value; }
-  if (M.format === 'sets') M.sets = $$('#modal .setrow').map(r => [r.querySelector('.x').value, r.querySelector('.y').value]);
+  if ($('#modal .setrow')) M.sets = $$('#modal .setrow').map(r => [r.querySelector('.x').value, r.querySelector('.y').value]);
 }
+const teamSize = () => M.type === 'duplas' ? 2 : 1;
+// time que recebe o próximo toque: mantém o escolhido enquanto tiver vaga
+function nextTeam() { const n = teamSize(); if (!M.act || M[M.act].length >= n) M.act = M.A.length < n ? 'A' : M.B.length < n ? 'B' : null; }
+function placeInTeam(id) { nextTeam(); if (!M.act) return false; M[M.act].push(id); nextTeam(); return true; }
 function renderMatchModal() {
-  const need = M.type === 'duplas' ? 2 : 1;
+  const need = teamSize();
   const side = id => M.A.includes(id) ? 'a' : M.B.includes(id) ? 'b' : '';
-  const allIds = activePlayers().map(p => p.id);
-  const canExpand = allIds.some(id => !M.pool.includes(id));
+  const canExpand = activePlayers().some(p => !M.pool.includes(p.id));
+  const seg = (k, opts) => `<div class="seg" style="flex:1">${opts.map(([v, l]) => `<button class="${M[k] === v ? 'on' : ''}" data-a="mset" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const team = t => `<div class="team t${t.toLowerCase()} ${M.act === t ? 'act' : ''}" data-a="mteam" data-t="${t}"><b class="small team-${t.toLowerCase()}">Time ${t}</b>${[...Array(need).keys()].map(i => M[t][i]
+    ? `<button class="slot" data-a="mside" data-id="${M[t][i]}" aria-label="Tirar ${pshort(M[t][i])}">${pn(M[t][i])}</button>` : '<span class="slot free">vaga</span>').join('')}</div>`;
+  const pad = (t, val, i) => `<div class="pad p${t.toLowerCase()}" role="group" aria-label="Games do Time ${t}">${[0, 1, 2, 3, 4, 5, 6, 7].map(n => `<button class="${val !== '' && +val === n ? 'on' : ''}" data-a="mpt" data-t="${t}" data-i="${i}" data-v="${n}">${n}</button>`).join('')}</div>`;
+  const names = t => M[t].map(pshort).join(' / ') || `Time ${t}`;
+  const pads = (a, b, i) => `<div class="small team-a" style="margin-top:8px"><b>${names('A')}</b></div>${pad('A', a, i)}<div class="small team-b" style="margin-top:8px"><b>${names('B')}</b></div>${pad('B', b, i)}`;
+  const del = i => M.sets.length > 1 ? `<button class="btn ghost sm" data-a="delSet" data-i="${i}" aria-label="Tirar set ${i + 1}">✕</button>` : '';
+  const score = M.format === 'games'
+    ? (M.typed ? `<div class="row"><div style="flex:1"><label class="team-a">Games Time A</label><input id="sa" type="number" inputmode="numeric" min="0" value="${esc(M.scoreA)}"></div><div style="flex:1"><label class="team-b">Games Time B</label><input id="sb" type="number" inputmode="numeric" min="0" value="${esc(M.scoreB)}"></div></div>` : pads(M.scoreA, M.scoreB, 0))
+    : M.sets.map((s, i) => M.typed
+      ? `<div class="setrow" style="margin-top:8px"><span class="small muted" style="width:46px">Set ${i + 1}</span><input class="x" type="number" inputmode="numeric" min="0" placeholder="A" value="${esc(s[0])}"><span>x</span><input class="y" type="number" inputmode="numeric" min="0" placeholder="B" value="${esc(s[1])}">${del(i)}</div>`
+      : `<div class="card" style="padding:8px 10px;margin:8px 0"><div class="row between"><b class="small">Set ${i + 1}</b>${del(i)}</div>${pads(s[0], s[1], i)}</div>`).join('');
   openModal(`${head((M.id ? 'Editar partida' : 'Nova partida') + ' · ' + fmtD(M.date).slice(0, 5))}
-    <div class="seg">${[['duplas', 'Duplas'], ['simples', 'Simples']].map(([k, l]) => `<button class="${M.type === k ? 'on' : ''}" data-a="mset" data-k="type" data-v="${k}">${l}</button>`).join('')}</div>
-    <label>Toque para montar: 1º toque = <span class="team-a">Time A</span> · 2º = <span class="team-b">Time B</span> · 3º = tira</label>
-    <div class="chips">${M.pool.map(id => `<button class="chip ${side(id)}" data-a="mside" data-id="${id}">${pn(id)}</button>`).join('')}</div>
-    ${canExpand ? '<button class="btn ghost sm" data-a="mall">+ mostrar todos os jogadores</button>' : ''}
-    <div class="small" style="margin-top:6px"><span class="team-a"><b>A:</b> ${M.A.map(pshort).join(' / ') || '—'}</span> &nbsp;·&nbsp; <span class="team-b"><b>B:</b> ${M.B.map(pshort).join(' / ') || '—'}</span></div>
-    <label>Contagem</label>
-    <div class="seg">${[['games', 'Games'], ['sets', 'Sets']].map(([k, l]) => `<button class="${M.format === k ? 'on' : ''}" data-a="mset" data-k="format" data-v="${k}">${l}</button>`).join('')}</div>
-    ${M.format === 'games'
-      ? `<div class="row" style="margin-top:4px"><div style="flex:1"><label class="team-a">Games Time A</label><input id="sa" type="number" inputmode="numeric" min="0" value="${esc(M.scoreA)}"></div><div style="flex:1"><label class="team-b">Games Time B</label><input id="sb" type="number" inputmode="numeric" min="0" value="${esc(M.scoreB)}"></div></div>`
-      : `<div style="margin-top:10px">${M.sets.map((s, i) => `<div class="setrow"><span class="small muted" style="width:46px">Set ${i + 1}</span><input class="x" type="number" inputmode="numeric" min="0" placeholder="A" value="${esc(s[0])}"><span>x</span><input class="y" type="number" inputmode="numeric" min="0" placeholder="B" value="${esc(s[1])}">${M.sets.length > 1 ? `<button class="btn ghost sm" data-a="delSet" data-i="${i}">✕</button>` : ''}</div>`).join('')}<button class="btn sec sm" data-a="addSet">+ Set</button></div>`}
-    <div class="sp2"></div><button class="btn block" data-a="saveMatch">Salvar partida</button>
-    ${M.id ? '<div class="sp"></div><button class="btn danger block" data-a="delMatch">Excluir partida</button>' : ''}`);
+    <div class="row">${seg('type', [['duplas', 'Duplas'], ['simples', 'Simples']])}${seg('format', [['games', 'Games'], ['sets', 'Sets']])}</div>
+    ${M.hint ? `<p class="small muted" style="margin:10px 0 0">${M.hint}</p>` : ''}
+    <div class="teams">${team('A')}${team('B')}</div>
+    <div class="chips">${M.pool.map(id => `<button class="chip ${side(id)}" data-a="mside" data-id="${id}">${pn(id)}</button>`).join('')}${guestChip()}${canExpand ? '<button class="chip" style="border-style:dashed" data-a="mall">+ Mostrar todos</button>' : ''}</div>
+    ${guestBox()}
+    ${score}
+    <div class="row wrap">${M.format === 'sets' ? '<button class="btn sec sm" data-a="addSet">+ Set</button>' : ''}<button class="btn ghost" data-a="mtyped">${M.typed ? 'Usar botões de 0 a 7' : 'Passou de 7? Digitar placar'}</button></div>
+    <div class="savebar">${M.id ? '<button class="btn" data-a="saveMatch">Salvar partida</button>' : '<button class="btn sec" data-a="saveMatch">Salvar</button><button class="btn" data-a="saveMatch" data-next="1">Salvar e próxima</button>'}</div>
+    ${M.id ? '<button class="btn danger block" data-a="delMatch">Excluir partida</button>' : ''}`);
 }
 
 function playerStrength() {
   const st = {}; standings(() => true).forEach(r => st[r.id] = (r.v + 1) / (r.j + 2));
   return id => st[id] ?? 0.5;
 }
-function drawModal(date) {
-  const att = S.days[date]?.attendees || [];
-  if (att.length < 2) return toast('Marque quem foi (✏️ Presença) primeiro');
-  const mode = LS.get('tenis.drawMode', 'equilibrado');
+// Escolhe os times: entra quem jogou menos no dia e, no empate, quem ficou de fora da última partida
+function pickTeams(date, size) {
+  const att = S.days[date]?.attendees || [], mode = LS.get('tenis.drawMode', 'equilibrado');
   const cnt = {}, partner = {}; att.forEach(id => cnt[id] = 0);
   dayMatches(date).forEach(m => {
     [...m.teamA, ...m.teamB].forEach(id => cnt[id] = (cnt[id] || 0) + 1);
     [m.teamA, m.teamB].forEach(t => { if (t.length === 2) { const k = [...t].sort().join('|'); partner[k] = (partner[k] || 0) + 1; } });
   });
-  const n = att.length >= 4 ? 4 : 2;
-  const chosen = shuffle(att).sort((a, b) => cnt[a] - cnt[b]).slice(0, n);
+  const lm = dayMatches(date).at(-1), inLast = id => lm && [...lm.teamA, ...lm.teamB].includes(id) ? 1 : 0;
+  const n = att.length >= 4 && size !== 1 ? 4 : 2;
+  const chosen = shuffle(att).sort((a, b) => cnt[a] - cnt[b] || inLast(a) - inLast(b)).slice(0, n);
   const str = playerStrength();
   let A, B;
   if (n === 2) { const c = shuffle(chosen); A = [c[0]]; B = [c[1]]; }
@@ -1113,7 +1182,11 @@ function drawModal(date) {
     const opts = shuffle([[[p, q], [r, s]], [[p, r], [q, s]], [[p, s], [q, r]]]).sort((x, y) => (k(x[0]) + k(x[1])) - (k(y[0]) + k(y[1])));
     [A, B] = opts[0];
   }
-  const out = att.filter(id => !chosen.includes(id));
+  return { A, B, out: att.filter(id => !chosen.includes(id)) };
+}
+function drawModal(date) {
+  if ((S.days[date]?.attendees || []).length < 2) return toast('Marque quem foi (✏️ Presença) primeiro');
+  const mode = LS.get('tenis.drawMode', 'equilibrado'), str = playerStrength(), { A, B, out } = pickTeams(date);
   const pct = id => `${pn(id)}${mode === 'equilibrado' ? ` <span class="muted small">${Math.round(str(id) * 100)}%</span>` : ''}`;
   const avg = t => Math.round(t.reduce((s, id) => s + str(id), 0) / t.length * 100);
   M = { kind: 'draw', date, A, B };
@@ -1218,6 +1291,7 @@ function playerModal(id, self) {
     <div id="probox">${proBox()}</div>
     <div class="sp2"></div><button class="btn block" data-a="savePlayer">${self ? 'Pronto, sou eu!' : 'Salvar'}</button>
     ${p && canAdmin() ? `<div class="sp"></div><button class="btn sec block" data-a="archivePlayer">${p.archived ? 'Reativar' : 'Marcar como inativo'}</button>` : ''}
+    ${p?.guest && canAdmin() ? '<div class="sp"></div><button class="btn sec block" data-a="guestFix">Tornar jogador do grupo</button>' : ''}
     ${p && !used && canAdmin() ? '<div class="sp"></div><button class="btn danger block" data-a="delPlayer">Excluir</button>' : ''}`);
   if (!p) setTimeout(() => $('#pname')?.focus(), 60);
 }
@@ -1230,7 +1304,7 @@ function compraModal() {
     <label>Quantos tubos? (opcional)</label><input id="cqty" type="number" inputmode="numeric" min="1">
     <label>Quem comprou? (opcional)</label><select id="cby"><option value="">—</option>${activePlayers().map(p => `<option value="${p.id}" ${p.id === m ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
     <label>Valor em R$ (opcional)</label><input id="cprice" inputmode="decimal" placeholder="Ex: 89,90">
-    <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink)"><input id="csplit" type="checkbox" checked style="width:auto"> Lançar em Custos e dividir entre todos os jogadores ativos</label>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink)"><input id="csplit" type="checkbox" checked style="width:auto"> Lançar em Custos e dividir entre todos os jogadores ativos (sem convidados)</label>
     <div class="sp2"></div><button class="btn block" data-a="saveCompra">Salvar</button>`);
 }
 
@@ -1291,7 +1365,7 @@ $('#restoreFile').addEventListener('change', async e => {
 const TOURS = {
   home: [
     { t: 'Bem-vindo ao Tênis Galera! 🎾', d: 'Aqui a galera registra os jogos, acompanha o ranking e vota nos destaques de cada dia. Vou te mostrar rapidinho como funciona. Dá para pular quando quiser.' },
-    { sel: '[data-t=mais]', t: 'Comece por aqui', d: 'Em Mais você cadastra todo mundo do grupo, diz quem é você neste celular e compartilha o link de convite.' },
+    { sel: '[data-t=mais]', t: 'Comece por aqui', d: 'Em Mais você diz quem é você neste celular e compartilha o link de convite. Cada um se cadastra sozinho.' },
     { sel: '[data-t=jogos]', t: 'Dia de jogo', d: 'Em Jogos você cria o dia, marca quem foi, sorteia as duplas e registra os placares.' },
     { sel: '[data-t=ranking]', t: 'Ranking', d: 'A classificação do mês, do ano e geral. Vitória vale 3 pontos e derrota vale 1.' },
     { sel: '[data-t=votos]', t: 'Votação', d: 'Quando o dia é encerrado, abre a votação: craque do dia, melhor saque… e os prêmios de zoeira.' },
@@ -1302,13 +1376,13 @@ const TOURS = {
   ],
   jogos: [
     { sel: '.nextbtn, .nextcard', t: 'Próximo jogo', d: 'Marque data, hora e local. Cada um responde se vai, e no dia você cria o jogo já com os confirmados.' },
-    { sel: '[data-a=newDay]', t: 'Criar o dia', d: 'Toque aqui no dia do jogo para criar e marcar quem foi jogar.' },
+    { sel: '[data-a=newDay]', t: 'Criar o dia', d: 'Toque aqui no dia do jogo para criar e marcar quem foi jogar. Dá para colocar convidado também.' },
     { sel: '.scrollx', t: 'Filtro por mês', d: 'Escolha o mês para ver só os jogos dele.' },
     { sel: '[data-a=toggleDay]', t: 'Abrir e fechar', d: 'Toque no dia para ver ou esconder os detalhes. Dias encerrados ficam fechados.' },
     { sel: '[data-a=draw]', t: 'Sortear duplas', d: 'Equilibrado junta quem mais ganha com quem menos ganha. Aleatório é sorteio puro. Quem jogou menos no dia tem prioridade.' },
-    { sel: '[data-a=newMatch]', t: 'Registrar partida', d: 'Monte os times tocando nos nomes e coloque o placar em games ou sets.' },
+    { sel: '[data-a=newMatch]', t: 'Registrar partida', d: 'Toque nos nomes para montar os times e no placar de cada um. "Salvar e próxima" já sugere quem entra.' },
     { sel: '[data-a=newIso]', t: 'Isolou? 🚀', d: 'Alguém mandou a bolinha para fora da quadra? Registra aqui. Fica tudo no ranking dos isoladores.' },
-    { sel: '[data-a=closeDay]', t: 'Encerrar o dia', d: 'No fim, alguém que jogou encerra o dia. Aí partidas e presença travam e abre a votação por 24h.' },
+    { sel: '[data-a=closeDay]', t: 'Encerrar o dia', d: 'No fim, alguém que jogou encerra o dia. Aí partidas e presença travam e abre a votação por 24h. Se tiver erro, o ADM pode reabrir.' },
   ],
   ranking: [
     { sel: '#main .seg', t: 'Período', d: 'Troque entre mês, ano ou geral. As setas mudam o mês ou o ano.' },
@@ -1425,10 +1499,16 @@ addEventListener('resize', () => T && drawTour(false));
 // ---------- ações ----------
 function go(t) {
   closeModal(); S.tab = t;
-  try { history.pushState({ t }, '', '#' + t); S.pushed = true; } catch { S.pushed = false; }
+  try { MH ? history.replaceState({ t }, '', '#' + t) : history.pushState({ t }, '', '#' + t); MH = false; S.pushed = true; } catch { S.pushed = false; }
   render(); window.scrollTo(0, 0);
 }
 window.addEventListener('popstate', e => {
+  if (skipPop) { skipPop = false; return; }
+  if (MH) {
+    MH = false;
+    if (modalOpen() && !canClose()) { history.pushState({ t: S.tab, modal: true }, ''); MH = true; return; }
+    return closeModal();
+  }
   if (!S.gid) return;
   const t = e.state?.t;
   S.tab = TABS.some(x => x[0] === t) ? t : 'home'; S.pushed = S.tab !== 'home';
@@ -1436,7 +1516,7 @@ window.addEventListener('popstate', e => {
 });
 
 const A = {
-  close: () => closeModal(),
+  close: () => tryClose(),
   tab: d => go(d.t),
   undo: () => { if (!U) return; const f = U.fn; hideUndo(); f(); toast('Restaurado ✓'); },
   openLog: () => logModal(),
@@ -1499,22 +1579,41 @@ const A = {
   closeDay: d => {
     const day = S.days[d.d], m = me();
     if (!m || !P(m)) return pickMeModal(() => A.closeDay(d));
-    if (!(day.attendees || []).includes(m)) return toast('Só quem jogou nesse dia pode encerrar');
+    const inDay = (day.attendees || []).includes(m);
+    if (!inDay && !isAdmin() && !(day.reopenedAt && canAdmin())) return toast('Só quem jogou nesse dia pode encerrar');
     if (!dayMatches(d.d).length) return toast('Registre pelo menos uma partida antes');
-    if (!confirm('Encerrar o dia? Depois não dá mais para mudar partidas, presença nem isoladas. A votação abre por 24h.')) return;
-    const t = Date.now(), vote = { openedAt: t, closesAt: t + DAY, closed: false };
-    save(updateDoc(cref('days', d.d), { closed: true, closedBy: m, closedAt: t, vote }));
-    S.days[d.d] = { ...day, closed: true, closedBy: m, closedAt: t, vote };
+    const again = !!day.vote; // dia reaberto: a votação que já existia continua valendo
+    if (!confirm(`Encerrar o dia? Partidas, presença e isoladas ficam travadas${hasAdmin() ? ' (só o ADM pode reabrir)' : ''}.${again ? '' : ' A votação abre por 24h.'}`)) return;
+    const t = Date.now(), up = { closed: true, closedBy: m, closedAt: t, vote: day.vote || { openedAt: t, closesAt: t + DAY, closed: false } };
+    save(updateDoc(cref('days', d.d), up));
+    S.days[d.d] = { ...day, ...up };
     logEv(`encerrou o dia ${fmtD(d.d).slice(0, 5)}`);
-    toast('Dia encerrado. Votação aberta!');
-    voteModal(d.d);
+    toast(again ? 'Dia encerrado' : 'Dia encerrado. Votação aberta!');
+    if (!again && inDay) voteModal(d.d);
   },
-  attT: (d, el) => { M.att.has(d.id) ? M.att.delete(d.id) : M.att.add(d.id); el.classList.toggle('on'); $('#attCount').textContent = `${M.att.size} selecionado(s)`; },
+  reopenDay: d => {
+    if (!canAdmin()) return toast('Só o ADM pode reabrir o dia');
+    const day = S.days[d.d]; if (!day?.closed) return;
+    if (!confirm('Reabrir o dia para corrigir partidas e presença? Os votos continuam valendo. Depois, encerre de novo.')) return;
+    S.dayToggle.delete(d.d);
+    save(updateDoc(cref('days', d.d), { closed: false, reopenedAt: Date.now() }));
+    logEv(`reabriu o dia ${fmtD(d.d).slice(0, 5)}`); toast('Dia reaberto');
+  },
+  attSet: d => {
+    const keep = M.isNew ? [] : [...playedOn(M.date)];
+    const ids = d.v === 'all' ? members().map(p => p.id) : d.v === 'last' ? lastDayOf().attendees.filter(id => P(id) && !P(id).archived) : [];
+    M.att = new Set([...ids, ...keep]); M.pool = [...new Set([...M.pool, ...M.att])];
+    renderDayModal();
+    if (d.v === 'none' && keep.length) toast('Quem já tem partida nesse dia continua marcado');
+  },
+  attT: (d, el) => { if (!M.isNew && M.att.has(d.id) && playedOn(M.date).has(d.id)) return toast(`${P(d.id)?.name || 'Esse jogador'} já tem partida nesse dia`); M.att.has(d.id) ? M.att.delete(d.id) : M.att.add(d.id); el.classList.toggle('on'); $('#attCount').textContent = `${M.att.size} selecionado(s)`; },
   saveDay() {
-    const date = M.isNew ? ($('#dd').value || today()) : M.date;
+    const date = M.isNew ? $('#dd').value : M.date;
+    if (!date) return toast('Escolha a data');
     const ex = S.days[date];
     if (ex?.closed) return toast('Esse dia já foi encerrado');
-    const att = M.isNew && ex ? [...new Set([...(ex.attendees || []), ...M.att])] : [...M.att];
+    if (M.isNew && ex) { dayModal(date); return toast('Esse dia já existe. Confira a presença dele'); }
+    const att = [...new Set([...M.att, ...playedOn(date)])];
     save(setDoc(cref('days', date), ex ? { attendees: att } : { date, attendees: att, createdAt: Date.now(), vote: null }, { merge: true }));
     logEv(ex ? `mudou a presença do dia ${fmtD(date).slice(0, 5)} (${att.length} jogadores)` : `criou o dia ${fmtD(date).slice(0, 5)} (${att.length} jogadores)`);
     closeModal(); S.jm = date.slice(0, 7); render();
@@ -1533,22 +1632,31 @@ const A = {
   editMatch: d => { const m = S.matches[d.id]; if (!m) return; if (isLocked(m.date)) return toast('Dia encerrado: não dá mais para editar'); matchModal(m.date, m); },
   mset: d => {
     syncMatch(); M[d.k] = d.v;
-    if (d.k === 'type') { const need = d.v === 'duplas' ? 2 : 1; M.A = M.A.slice(0, need); M.B = M.B.slice(0, need); }
+    if (d.k === 'type') { const need = d.v === 'duplas' ? 2 : 1; M.A = M.A.slice(0, need); M.B = M.B.slice(0, need); M.act = null; nextTeam(); }
     renderMatchModal();
   },
   mall: () => { syncMatch(); M.pool = [...new Set([...M.pool, ...activePlayers().map(p => p.id)])]; renderMatchModal(); },
   mside: d => {
-    syncMatch(); const id = d.id, need = M.type === 'duplas' ? 2 : 1;
-    if (M.A.includes(id)) { M.A = M.A.filter(x => x !== id); if (M.B.length < need) M.B.push(id); }
-    else if (M.B.includes(id)) M.B = M.B.filter(x => x !== id);
-    else if (M.A.length < need) M.A.push(id);
-    else if (M.B.length < need) M.B.push(id);
-    else return toast('Times completos. Toque num jogador para tirar');
+    syncMatch(); const t = M.A.includes(d.id) ? 'A' : M.B.includes(d.id) ? 'B' : null;
+    if (t) { M[t] = M[t].filter(x => x !== d.id); M.act = t; }
+    else if (!placeInTeam(d.id)) return toast('Times completos. Toque num jogador para tirar');
     renderMatchModal();
+  },
+  mteam: d => { if (M[d.t].length >= teamSize()) return; syncMatch(); M.act = d.t; renderMatchModal(); },
+  mpt: d => {
+    syncMatch(); const k = 'score' + d.t, s = d.t === 'A' ? 0 : 1;
+    if (M.format === 'games') M[k] = String(M[k]) === d.v ? '' : d.v;
+    else M.sets[+d.i][s] = String(M.sets[+d.i][s]) === d.v ? '' : d.v;
+    renderMatchModal();
+  },
+  mtyped: () => {
+    syncMatch();
+    if (M.typed && [M.scoreA, M.scoreB, ...M.sets.flat()].some(x => +x > 7)) return toast('O placar passa de 7: só digitando');
+    M.typed = !M.typed; renderMatchModal();
   },
   addSet: () => { syncMatch(); M.sets.push(['', '']); renderMatchModal(); },
   delSet: d => { syncMatch(); M.sets.splice(+d.i, 1); renderMatchModal(); },
-  saveMatch() {
+  saveMatch(d) {
     syncMatch(); const need = M.type === 'duplas' ? 2 : 1;
     if (M.A.length !== need || M.B.length !== need) return toast(`Coloque ${need} jogador${need > 1 ? 'es' : ''} em cada time`);
     const data = { date: M.date, type: M.type, format: M.format, teamA: M.A, teamB: M.B };
@@ -1558,7 +1666,9 @@ const A = {
       if (a === b) return toast('Não pode terminar empatado');
       Object.assign(data, { scoreA: a, scoreB: b, sets: [], winner: a > b ? 'A' : 'B' });
     } else {
-      const sets = M.sets.filter(s => s[0] !== '' || s[1] !== '').map(s => [parseInt(s[0]) || 0, parseInt(s[1]) || 0]);
+      const filled = M.sets.filter(s => s[0] !== '' || s[1] !== '');
+      if (filled.some(s => s[0] === '' || s[1] === '')) return toast('Tem set com placar só de um lado');
+      const sets = filled.map(s => [parseInt(s[0]) || 0, parseInt(s[1]) || 0]);
       if (!sets.length) return toast('Preencha os sets');
       let wa = 0, wb = 0; sets.forEach(([x, y]) => { if (x > y) wa++; else if (y > x) wb++; });
       if (wa === wb) return toast('Sets empatados, confira o placar');
@@ -1574,7 +1684,15 @@ const A = {
     else if (att.length !== (day.attendees || []).length) b.update(cref('days', M.date), { attendees: att });
     save(b.commit());
     logEv(`${M.id ? 'editou' : 'registrou'} a partida ${matchLabel(data)} (${fmtD(M.date).slice(0, 5)})`);
-    closeModal(); toast('Partida salva');
+    // já atualiza na memória: a sugestão da próxima conta com esta partida
+    S.matches[id] = { ...S.matches[id], ...data, id };
+    S.days[M.date] = { ...(day || { date: M.date, createdAt: Date.now(), vote: null }), id: M.date, attendees: att };
+    if (d?.next) {
+      const { date, format } = M, { A: a, B: b2, out } = pickTeams(date, need);
+      matchModal(date, null, { A: a, B: b2, format, hint: `🎲 Sugestão${out.length ? ` · de fora: ${out.map(pshort).join(', ')}` : ' · toque nos nomes para trocar'}` });
+      return toast('Partida salva ✓');
+    }
+    closeModal(); render(); toast('Partida salva');
   },
   delMatch() { const m = S.matches[M.id]; closeModal(); removeWithUndo([['matches', m.id]], `partida ${matchLabel(m)}`); },
   draw: d => isLocked(d.d) ? toast('Dia encerrado') : drawModal(d.d),
@@ -1675,7 +1793,7 @@ const A = {
     const date = $('#cdate').value || today(), qty = parseInt($('#cqty').value) || null, by = $('#cby').value || null, price = $('#cprice').value.trim() || null;
     save(setDoc(cref('compras', uid()), { date, qty, by, price, createdAt: Date.now() }));
     const val = parseMoney(price);
-    if ($('#csplit')?.checked && val && by) save(setDoc(cref('gastos', uid()), { kind: 'gasto', date, desc: 'Bolinhas', valor: val, paidBy: by, split: activePlayers().map(p => p.id), createdAt: Date.now() }));
+    if ($('#csplit')?.checked && val && by) save(setDoc(cref('gastos', uid()), { kind: 'gasto', date, desc: 'Bolinhas', valor: val, paidBy: by, split: members().map(p => p.id), createdAt: Date.now() }));
     logEv(`registrou compra de bolinhas (${fmtD(date).slice(0, 5)}${price ? ', R$ ' + price : ''})`);
     closeModal(); toast(val && by && $('#csplit')?.checked !== false ? 'Compra registrada e lançada em Custos' : 'Compra registrada');
   },
@@ -1691,7 +1809,7 @@ const A = {
     if (M.self && !M.level) return toast('Escolha o seu nível');
     if (M.level === 'profissional' && !M.proOk) return toast('Confirma aí se é pro mesmo 👀');
     const id = M.id || uid(), ex = S.players[id], self = M.self;
-    save(setDoc(cref('players', id), { name, emoji: M.emoji, level: M.level || '', tempo: M.tempo || '', archived: ex?.archived || false, createdAt: ex?.createdAt || Date.now() }));
+    save(setDoc(cref('players', id), { name, emoji: M.emoji, level: M.level || '', tempo: M.tempo || '', archived: ex?.archived || false, guest: !!ex?.guest && id !== me(), createdAt: ex?.createdAt || Date.now() }));
     const first = !M.id && !me() && !self;
     if (self) LS.set('tenis.me.' + S.gid, id);
     if (self && isAdmin() && !S.group.admin) save(updateDoc(gref(), { admin: id }));
@@ -1707,8 +1825,25 @@ const A = {
   proNo: () => { M.level = 'avancado'; M.proOk = false; refreshLevel(); toast('Humildade é tudo. Ficou Avançado 😉'); },
   archivePlayer() { if (!canAdmin()) return toast('Só o ADM pode fazer isso'); const p = S.players[M.id]; save(updateDoc(cref('players', M.id), { archived: !p.archived })); logEv(`${p.archived ? 'reativou' : 'marcou como inativo'} ${p.name}`); closeModal(); },
   delPlayer() { if (!canAdmin()) return toast('Só o ADM pode fazer isso'); const p = S.players[M.id]; closeModal(); removeWithUndo([['players', p.id]], `jogador ${p.name}`); },
+  guestFix() { if (!canAdmin()) return toast('Só o ADM pode fazer isso'); const p = S.players[M.id]; save(updateDoc(cref('players', p.id), { guest: false })); logEv(`tornou ${p.name} jogador do grupo`); closeModal(); toast(`${p.name} agora é do grupo`); },
+  guestOpen: () => { syncMatch(); M.gopen = true; M.kind === 'day' ? renderDayModal() : renderMatchModal(); $('#guestName')?.focus(); },
+  guestAdd() {
+    const name = $('#guestName').value.trim(); if (!name) return toast('Digite o nome do convidado');
+    let p = Object.values(S.players).find(x => norm(x.name) === norm(name));
+    if (p) toast(`${p.name} já estava na lista`);
+    else {
+      const id = uid(), data = { name, emoji: '👋', level: '', tempo: '', archived: false, guest: true, createdAt: Date.now() };
+      p = S.players[id] = { id, ...data };
+      save(setDoc(cref('players', id), data)); logEv(`adicionou o convidado ${name}`);
+    }
+    syncMatch(); M.gopen = false; M.gname = '';
+    if (!M.pool.includes(p.id)) M.pool.push(p.id);
+    if (M.kind === 'day') { M.att.add(p.id); return renderDayModal(); }
+    if (!M.A.includes(p.id) && !M.B.includes(p.id)) placeInTeam(p.id);
+    renderMatchModal();
+  },
   pickMe: () => pickMeModal(null),
-  setMe: d => { LS.set('tenis.me.' + S.gid, d.id); const after = M?.after; closeModal(); render(); toast(`Oi, ${pshort(d.id)}!`); if (after) after(); },
+  setMe: d => { LS.set('tenis.me.' + S.gid, d.id); if (P(d.id)?.guest) save(updateDoc(cref('players', d.id), { guest: false })); const after = M?.after; closeModal(); render(); toast(`Oi, ${pshort(d.id)}!`); if (after) after(); },
 
   // config / backup
   points: () => canAdmin() ? pointsModal() : toast('Só o ADM muda a pontuação'),
@@ -1788,7 +1923,7 @@ const A = {
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
-  if (!el) { if (e.target.id === 'modal') closeModal(); return; }
+  if (!el) { if (e.target.id === 'modal') tryClose(); return; }
   const fn = A[el.dataset.a];
   if (fn) { e.preventDefault(); try { fn(el.dataset, el); } catch (err) { fail(err); } }
 });
