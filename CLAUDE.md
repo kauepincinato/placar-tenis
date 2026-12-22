@@ -36,7 +36,7 @@ App web do grupo de tênis do Kauê com os amigos. Ele registra os dias de jogo,
 - **Convidado:** jogador com `guest: true`. Pontua normalmente, mas fica fora de `members()` (presença padrão, "sem resposta", divisão de bolinhas) e de `voters()`. Vira jogador do grupo ao se escolher em "Quem é você" ou pelo ADM.
 - **Estado em memória:** `S` (dados via `onSnapshot`) e `M` (modal aberto). Preferências locais vão no `localStorage` via `LS` (`tenis.me.<gid>` = quem sou eu, `tenis.tour.<tela>`, etc.).
 - **Padrões de código:**
-  - Navegação: `go(tab)` com `history.pushState`. Telas em `TABS` e funções `vNome()`. `render()` redesenha `#main`.
+  - Navegação: barra fixa `NAV` (Início, Jogos, Ranking, Painel, Mais) e blocos no início para o resto. `go(tab)` mantém a pilha em [início, tela]: trocar de tela substitui a entrada, então o voltar sempre leva ao início. Telas em `TABS` e funções `vNome()`. `render()` redesenha `#main`.
   - Cliques: `data-a="acao"` → objeto `A`. Selects: `data-c="acao"`.
   - Modais: `openModal(html)` / `closeModal()`, título com `head()`. Cada modal ocupa uma entrada no histórico (o voltar fecha só ele). Fechamento pelo usuário passa por `tryClose()`, que pergunta se houver algo preenchido.
   - Toda mutação relevante chama `logEv(texto)` (histórico). Exclusões usam `removeWithUndo(items, label)`.

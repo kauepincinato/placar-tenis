@@ -34,7 +34,7 @@ header .title{font-family:"Barlow Condensed",sans-serif;font-size:23px;letter-sp
 header .title .sub{font-family:Inter,sans-serif;font-size:12px;opacity:.75;letter-spacing:0}
 header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px}
 header .back{width:40px;height:40px;padding:0;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center}
-main{padding:14px 14px 40px;max-width:640px;margin:0 auto;position:relative;z-index:1}
+main{padding:14px 14px calc(28px + var(--nav));max-width:640px;margin:0 auto;position:relative;z-index:1}
 /* tela inicial */
 #court{position:fixed;inset:0;z-index:0;display:none;background:#174535}
 #court svg{width:100%;height:100%;display:block}
@@ -42,22 +42,21 @@ body.home{background:#174535}
 body.home #court{display:block}
 body.home header{display:none}
 body.home main{padding:0 16px}
-.homewrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 7vh) 0 calc(env(safe-area-inset-bottom) + 20px)}
-.logo{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(52px,16vw,76px);line-height:.9;color:#fff;text-transform:uppercase;letter-spacing:1px;text-shadow:0 3px 18px rgba(0,0,0,.35)}
+.homewrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 4vh) 0 calc(var(--nav) + 16px)}
+.logo{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(44px,min(16vw,8vh),76px);line-height:.9;color:#fff;text-transform:uppercase;letter-spacing:1px;text-shadow:0 3px 18px rgba(0,0,0,.35)}
 .logo span{color:#dcef55;display:block}
+@media(max-height:720px){.logo{font-size:min(13vw,52px)}.logo span{display:inline;margin-left:.2em}}
 .grp{color:rgba(255,255,255,.85);margin-top:10px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.grp button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:auto 0}
-.tile{background:rgba(255,255,255,.93);border:0;border-radius:18px;padding:14px;text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:2px;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);min-height:104px}
+.grp button{min-height:36px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}
+.tile{background:rgba(255,255,255,.93);border:0;border-radius:18px;padding:10px;text-align:left;font:inherit;color:var(--ink);display:flex;align-items:center;gap:8px;min-width:0;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);min-height:64px}
+.tile>span:last-child{min-width:0}
 .tile:active{transform:scale(.98)}
-.tile .ti{font-size:26px}
-.tile .tl{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:23px;line-height:1.1;margin-top:4px}
+.tile .ti{font-size:24px;flex:none}
+.tile .tl{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:21px;line-height:1.1}
 .tile .ts{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile.first{grid-column:1 / -1;flex-direction:row;align-items:center;gap:12px;min-height:0;background:#fff}
-.tile.first .ti{font-size:34px}
-.tile.wide{grid-column:1 / -1;flex-direction:row;align-items:center;gap:12px;min-height:0;padding:11px 14px}
-.tile.wide .ti{font-size:22px}
-.tile.wide .tl{font-size:19px;margin:0}
+.tile.first{grid-column:1 / -1;background:#fff}
+.livecard{background:#fff;border-radius:18px;padding:12px 14px;margin-top:14px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .alert{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--clay);color:#fff;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-weight:600;margin:16px 0 0;width:100%;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .homefoot{color:rgba(255,255,255,.6);font-size:12px;text-align:center;margin-top:14px}
 .setupcards .card{background:rgba(255,255,255,.95)}
@@ -94,7 +93,7 @@ h3{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.6px;co
 .chip.on{border-color:var(--court);background:#e3f0ea;color:var(--court);font-weight:600}
 .chip.a{border-color:var(--court);background:var(--court);color:#fff}
 .chip.b{border-color:var(--clay);background:var(--clay);color:#fff}
-input,select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;width:100%;color:var(--ink)}
+input,select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;width:100%;color:var(--ink);font-size:16px}
 label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px}
 .rank{width:100%;border-collapse:collapse}
 .rank td,.rank th{padding:9px 3px;text-align:center;font-variant-numeric:tabular-nums}
@@ -112,7 +111,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12p
 .banner{background:#fff6dc;border:1px solid #f0d98a;color:#6b5000;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
 .modal{position:fixed;inset:0;background:rgba(10,20,15,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .modal.hidden{display:none}
-.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:96vh;max-height:96dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%) translateY(-20px);width:max-content;max-width:calc(100vw - 24px);text-align:center;background:var(--ink);color:#fff;padding:10px 16px;border-radius:18px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:33;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .toast.show{opacity:1;transform:translateX(-50%)}
@@ -142,8 +141,20 @@ label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12p
 .line{padding:8px 0;border-top:1px solid var(--line)}
 .line>b,.line>span>b,.bal .v,.score{white-space:nowrap}
 .line>b{flex:none;margin-left:8px}
+/* barra de navegação */
+:root{--nav:0px}
+body.hasnav{--nav:calc(58px + env(safe-area-inset-bottom))}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;justify-content:center;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+body.hasnav #nav{display:flex}
+#nav button{flex:1;max-width:128px;min-width:0;height:57px;border:0;background:none;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+#nav .ni{font-size:20px;line-height:1.2;padding:1px 14px;border-radius:999px}
+#nav button.on{color:var(--court)}
+#nav button.on .ni{background:#d5e9df}
+/* áreas de toque */
+button.btn,a.btn,button.chip,.seg button,input,select{min-height:40px}
+.btn.ghost{min-width:40px}
 /* desfazer */
-.undo{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;background:var(--ink);color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;z-index:31;transform:translateY(140%);transition:transform .25s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.undo{position:fixed;left:12px;right:12px;bottom:calc(12px + max(var(--nav), env(safe-area-inset-bottom)));max-width:480px;margin:0 auto;background:var(--ink);color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;z-index:31;transform:translateY(140%);transition:transform .25s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .undo,.ask{visibility:hidden}
 .undo.show,.ask.show{visibility:visible}
 .undo.show{transform:none}
@@ -165,7 +176,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12p
 .vsbig{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
 .vsbig .n{font-family:"Barlow Condensed",sans-serif;font-size:52px;line-height:1}
 .vsbar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#eee;margin:10px 0 4px}
-textarea{font:inherit;font-size:14px;width:100%;min-height:180px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{font:inherit;font-size:16px;width:100%;min-height:180px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 /* tutorial */
 #tour{position:fixed;inset:0;z-index:40}
 #tour .blocker{position:absolute;inset:0}
@@ -178,11 +189,11 @@ textarea{font:inherit;font-size:14px;width:100%;min-height:180px;padding:10px 12
 #tour .dots{display:flex;gap:4px}
 #tour .dots i{width:6px;height:6px;border-radius:50%;background:#d8d3c6}
 #tour .dots i.on{background:var(--clay)}
-.help{width:36px;height:36px;padding:0!important;border-radius:50%!important;font-weight:700;font-size:17px!important;flex:none}
+.help{width:40px;height:40px;padding:0!important;border-radius:50%!important;font-weight:700;font-size:17px!important;flex:none}
 .homehelp{position:fixed;top:calc(env(safe-area-inset-top) + 14px);right:14px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:700;font-size:18px}
 .pulse{animation:pulse 1.2s ease-out 3}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,239,85,.9)}100%{box-shadow:0 0 0 14px rgba(220,239,85,0)}}
-.ask{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;background:#fff;color:var(--ink);border-radius:16px;padding:12px 12px 12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;z-index:32;transform:translateY(150%);transition:transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.ask{position:fixed;left:12px;right:12px;bottom:calc(12px + max(var(--nav), env(safe-area-inset-bottom)));max-width:480px;margin:0 auto;background:#fff;color:var(--ink);border-radius:16px;padding:12px 12px 12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;z-index:32;transform:translateY(150%);transition:transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.28)}
 .ask.show{transform:none}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}.ask{transition:none}}
 @media (prefers-reduced-motion:reduce){#tour .hole{transition:none}}
@@ -221,6 +232,7 @@ textarea{font:inherit;font-size:14px;width:100%;min-height:180px;padding:10px 12
 </div>
 <header id="top"></header>
 <main id="main"></main>
+<nav id="nav" aria-label="Navegação"></nav>
 <div id="modal" class="modal hidden"></div>
 <div id="toast" class="toast"></div>
 <div id="undo" class="undo" role="status"></div>
@@ -412,7 +424,24 @@ const APP_NAME = 'Tênis Galera';
 const TABS = [['painel', '👤', 'Meu painel'], ['ranking', '🏆', 'Ranking'], ['jogos', '🎾', 'Jogos'], ['votos', '🗳️', 'Votação'], ['rivais', '⚔️', 'Confronto'], ['custos', '💰', 'Custos'], ['bolinhas', '🟡', 'Bolinhas'], ['mais', '⚙️', 'Mais']];
 const logoHtml = () => { const [a, ...b] = APP_NAME.split(' '); return `<div class="logo">${esc(a)}<span>${esc(b.join(' '))}</span></div>`; };
 
+const NAV = [['home', '🏠', 'Início'], ['jogos', '🎾', 'Jogos'], ['ranking', '🏆', 'Ranking'], ['painel', '👤', 'Painel'], ['mais', '⚙️', 'Mais']];
+function renderNav() {
+  const show = configured && !!S.gid && S.loaded, cur = NAV.some(n => n[0] === S.tab) ? S.tab : 'home';
+  document.body.classList.toggle('hasnav', show);
+  $('#nav').innerHTML = show ? NAV.map(([k, i, l]) => `<button class="${k === cur ? 'on' : ''}" ${k === S.tab ? 'aria-current="page"' : ''} ${k === 'home' ? 'data-a="home"' : `data-a="tab" data-t="${k}"`}><span class="ni" aria-hidden="true">${i}</span>${l}</button>`).join('') : '';
+}
+// dia que está rolando: o mais recente ainda não encerrado (dia futuro não conta)
+const liveDay = () => Object.values(S.days).filter(d => !d.closed && d.date <= today()).sort((a, b) => b.date.localeCompare(a.date))[0];
+function liveCard() {
+  const d = liveDay(); if (!d) return '';
+  const ms = dayMatches(d.date), last = ms.at(-1), n = (d.attendees || []).length;
+  return `<div class="livecard"><div class="row between"><h2 style="margin:0">${d.date === today() ? 'Hoje' : `${wd(d.date)}, ${fmtD(d.date).slice(0, 5)}`}</h2><span class="badge live">em andamento</span></div>
+    <div class="small muted">${n} jogador${n !== 1 ? 'es' : ''} · ${ms.length} partida${ms.length !== 1 ? 's' : ''}${last ? `<br>Última: ${matchLabel(last)}` : ''}</div>
+    <div class="row" style="margin-top:10px"><button class="btn" style="flex:1" data-a="newMatch" data-d="${d.date}">+ Partida</button><button class="btn sec" style="flex:1" data-a="tab" data-t="jogos">Ver o dia</button></div></div>`;
+}
+
 function render() {
+  renderNav();
   if (!configured) return renderNoConfig();
   if (!S.gid) return renderSetup();
   const home = S.tab === 'home';
@@ -438,30 +467,29 @@ function vHome() {
   const leader = standings(d => d.startsWith(monthKey))[0];
   const days = Object.values(S.days).sort((a, b) => b.date.localeCompare(a.date));
   const open = days.filter(d => voteState(d) === 'open');
-  const live = days.find(d => !d.closed);
+  const live = liveDay();
   const lastBuy = Object.values(S.compras).sort((a, b) => b.date.localeCompare(a.date))[0];
   const rs = m && P(m) ? playerRankLine(m) : 'escolha quem é você';
   const sub = {
     painel: m && P(m) ? `${P(m).emoji || '🎾'} ${esc(P(m).name)} · ${rs}` : 'escolha quem é você',
-    ranking: leader ? `líder do mês: ${pshort(leader.id)}` : 'sem jogos este mês',
-    jogos: live ? `em andamento: ${fmtD(live.date).slice(0, 5)}` : days[0] ? `último: ${fmtD(days[0].date).slice(0, 5)}` : 'nenhum jogo ainda',
+    ranking: leader ? `1º ${pshort(leader.id)}` : 'sem jogos este mês',
+    jogos: live ? `aberto: ${fmtD(live.date).slice(0, 5)}` : days[0] ? `último: ${fmtD(days[0].date).slice(0, 5)}` : 'nenhum jogo ainda',
     votos: open.length ? `${open.length} aberta${open.length > 1 ? 's' : ''}` : 'hall da fama',
-    bolinhas: lastBuy ? `compradas há ${daysSince(lastBuy.date)} dias` : 'registrar compra',
+    bolinhas: lastBuy ? (n => n === 0 ? 'compra: hoje' : `há ${n} dia${n !== 1 ? 's' : ''}`)(daysSince(lastBuy.date)) : 'registrar compra',
     rivais: (() => { const r = rivalries()[0]; return r ? `${pshort(r.a)} x ${pshort(r.b)}` : 'quem ganha de quem'; })(),
-    custos: m && P(m) ? (() => { const v = balances()[m] || 0; return Math.abs(v) < 0.01 ? 'tudo certo ✓' : v > 0 ? `você recebe ${money(v)}` : `você deve ${money(-v)}`; })() : 'quadra e bolinhas',
-    mais: 'jogadores e backup',
+    custos: m && P(m) ? (() => { const v = balances()[m] || 0; return Math.abs(v) < 0.01 ? 'tudo certo ✓' : v > 0 ? `recebe ${money(v)}` : `deve ${money(-v)}`; })() : 'quadra e bolinhas',
   };
   const nx = S.group.next;
-  if (nx && nx.date >= today()) sub.jogos = `próximo: ${wd(nx.date)} ${fmtD(nx.date).slice(0, 5)}${nx.time ? ' ' + esc(nx.time) : ''}`;
+  if (nx && nx.date >= today()) sub.jogos = `${wd(nx.date)} ${fmtD(nx.date).slice(0, 5)}${nx.time ? ' ' + esc(nx.time) : ''}`;
   const alert = open.length && m && (open[0].attendees || []).includes(m) && !S.votes[`${open[0].date}_${m}`]
     ? `<button class="alert" data-a="vote" data-d="${open[0].date}"><span>🗳️ Votação do dia ${fmtD(open[0].date).slice(0, 5)} aberta</span><span>Votar ›</span></button>`
     : nx && nx.date >= today() && m && P(m) && !nx.rsvp?.[m] ? `<button class="alert" data-a="tab" data-t="jogos"><span>📅 Próximo jogo ${wd(nx.date)} ${fmtD(nx.date).slice(0, 5)}. Você vai?</span><span>Responder ›</span></button>` : '';
   return `<button class="homehelp help" data-a="help" aria-label="Tutorial">?</button><div class="homewrap">
     ${logoHtml()}
     <div class="grp">${esc(S.group.name)} <button data-a="switchGroup">trocar grupo</button></div>
-    ${alert}
-    <div class="menu">${TABS.map(([k, i, l], n) => `<button class="tile ${n === 0 ? 'first' : n === TABS.length - 1 ? 'wide' : ''}" data-a="tab" data-t="${k}"><span class="ti">${i}</span><span><span class="tl" style="display:block">${l}</span><span class="ts" style="display:block">${sub[k]}</span></span></button>`).join('')}</div>
-    ${!isStandalone() ? `<button class="alert" style="background:rgba(255,255,255,.16);box-shadow:none;margin-top:14px" data-a="install"><span>📲 Instalar o app no celular</span><span>›</span></button>` : ''}
+    ${liveCard()}${alert}
+    <div class="menu">${TABS.filter(x => x[0] !== 'mais').map(([k, i, l], n) => `<button class="tile ${n === 0 ? 'first' : ''}" data-a="tab" data-t="${k}"><span class="ti">${i}</span><span><span class="tl" style="display:block">${l}</span><span class="ts" style="display:block">${sub[k]}</span></span></button>`).join('')}</div>
+    ${!isStandalone() ? `<button class="alert" style="background:rgba(255,255,255,.16);box-shadow:none;margin-top:10px" data-a="install"><span>📲 Instalar o app no celular</span><span>›</span></button>` : ''}
     <div class="homefoot">${meBannerText()}</div>
   </div>`;
 }
@@ -541,10 +569,11 @@ function duoCard() {
 }
 
 function vJogos() {
-  const days = Object.values(S.days).sort((a, b) => b.date.localeCompare(a.date));
-  let h = nextCard() + `<button class="btn block" data-a="newDay" style="margin-bottom:12px">+ Novo dia de jogo</button>`;
+  const all = Object.values(S.days).sort((a, b) => b.date.localeCompare(a.date)), live = liveDay();
+  const days = all.filter(d => d !== live); // o dia em andamento fica no topo, fora da lista por mês
+  let h = (live ? dayCard(live) : '') + nextCard() + `<button class="btn block" data-a="newDay" style="margin-bottom:12px">+ Novo dia de jogo</button>`;
   if (!activePlayers().length) h += meBanner();
-  if (!days.length) return h + `<div class="card empty">Nenhum jogo ainda.</div>`;
+  if (!days.length) return h + (live ? '' : `<div class="card empty">Nenhum jogo ainda.</div>`);
   const months = [...new Set(days.map(d => d.date.slice(0, 7)))];
   const sel = months.includes(S.jm) ? S.jm : months[0];
   const lbl = ym => `${MONTHS[+ym.slice(5) - 1].slice(0, 3)}/${ym.slice(2, 4)}`;
@@ -568,7 +597,7 @@ function dayCard(d) {
     <div class="small muted" style="margin-top:2px">${att.length} jogador${att.length !== 1 ? 'es' : ''} · ${ms.length} partida${ms.length !== 1 ? 's' : ''}${top ? ` · destaque: ${pshort(top[0])} (${top[1]}V)` : ''}</div></div><span class="chev">›</span></div>`;
   if (!open) return `<div class="card">${headHtml}</div>`;
   return `<div class="card">${headHtml}
-    <div class="row between" style="margin-top:10px"><div class="chips">${att.map(id => `<span class="chip">${pn(id)}</span>`).join('') || '<span class="muted small">Ninguém marcado</span>'}</div>${locked ? '' : `<button class="btn ghost sm" style="flex:none" data-a="editDay" data-d="${d.date}">✏️ Presença</button>`}</div>
+    <div class="chips" style="margin-top:10px;align-items:center">${att.map(id => `<span class="chip">${pn(id)}</span>`).join('') || '<span class="muted small">Ninguém marcado</span>'}${locked ? '' : `<button class="chip" style="border-style:dashed" data-a="editDay" data-d="${d.date}">✏️ Presença</button>`}</div>
     <div style="height:6px"></div>
     ${ms.map(matchRow).join('')}
     ${Object.keys(isoBy).length ? `<div class="small line">🚀 Isoladas: ${Object.entries(isoBy).map(([id, q]) => `${pshort(id)} ${q}`).join(' · ')}</div>` : ''}
@@ -1366,6 +1395,7 @@ const TOURS = {
   home: [
     { t: 'Bem-vindo ao Tênis Galera! 🎾', d: 'Aqui a galera registra os jogos, acompanha o ranking e vota nos destaques de cada dia. Vou te mostrar rapidinho como funciona. Dá para pular quando quiser.' },
     { sel: '[data-t=mais]', t: 'Comece por aqui', d: 'Em Mais você diz quem é você neste celular e compartilha o link de convite. Cada um se cadastra sozinho.' },
+    { sel: '.livecard', t: 'Dia em andamento', d: 'Enquanto o dia não é encerrado, ele fica aqui. Toque em + Partida para lançar o placar sem sair do início.' },
     { sel: '[data-t=jogos]', t: 'Dia de jogo', d: 'Em Jogos você cria o dia, marca quem foi, sorteia as duplas e registra os placares.' },
     { sel: '[data-t=ranking]', t: 'Ranking', d: 'A classificação do mês, do ano e geral. Vitória vale 3 pontos e derrota vale 1.' },
     { sel: '[data-t=votos]', t: 'Votação', d: 'Quando o dia é encerrado, abre a votação: craque do dia, melhor saque… e os prêmios de zoeira.' },
@@ -1498,8 +1528,9 @@ addEventListener('resize', () => T && drawTour(false));
 
 // ---------- ações ----------
 function go(t) {
+  if (t === S.tab && !modalOpen()) return window.scrollTo(0, 0);
   closeModal(); S.tab = t;
-  try { MH ? history.replaceState({ t }, '', '#' + t) : history.pushState({ t }, '', '#' + t); MH = false; S.pushed = true; } catch { S.pushed = false; }
+  try { MH || S.pushed ? history.replaceState({ t }, '', '#' + t) : history.pushState({ t }, '', '#' + t); MH = false; S.pushed = true; } catch { S.pushed = false; }
   render(); window.scrollTo(0, 0);
 }
 window.addEventListener('popstate', e => {
@@ -1526,7 +1557,7 @@ const A = {
   },
   tourNext: () => tourNext(),
   tourSkip: () => tourEnd(true),
-  tourReset: () => { Object.keys(TOURS).forEach(k => LS.del('tenis.tour.' + k)); go('home'); toast('Os convites de tutorial vão aparecer de novo'); },
+  tourReset: () => { Object.keys(TOURS).forEach(k => LS.del('tenis.tour.' + k)); A.home(); toast('Os convites de tutorial vão aparecer de novo'); },
   help: () => { closeModal(); startTour(S.tab); },
   askYes: () => startTour(S.tab),
   askNo: () => {
@@ -1534,7 +1565,7 @@ const A = {
     const b = $('.help'); if (b) { b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
     toast('Quando quiser, toque no ? lá em cima');
   },
-  home: () => { if (S.pushed) { try { history.back(); return; } catch {} } S.pushed = false; S.tab = 'home'; closeModal(); render(); window.scrollTo(0, 0); },
+  home: () => { if (S.tab === 'home') return window.scrollTo(0, 0); if (S.pushed) { try { history.back(); return; } catch {} } S.pushed = false; S.tab = 'home'; closeModal(); render(); window.scrollTo(0, 0); },
   jmonth: d => { S.jm = d.m; render(); },
   toggleDay: d => { S.dayToggle.has(d.d) ? S.dayToggle.delete(d.d) : S.dayToggle.add(d.d); render(); },
   pmode: d => { S.pmode = d.m; render(); },
